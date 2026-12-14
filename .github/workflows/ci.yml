@@ -61,7 +61,7 @@ jobs:
           done
 
   supabase:
-    name: Migrations and seed on the Supabase stack
+    name: Migrations, seed and access rules on the Supabase stack
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -75,5 +75,9 @@ jobs:
       # applies every migration and seed.sql to real Postgres with Supabase's auth and storage
       - run: pnpm exec supabase start -x studio,imgproxy,logflare,vector,supavisor
       - run: pnpm db:seed
+      # the 44 access rule checks again, on real Supabase auth and storage, rolled back afterwards
+      - run: node supabase/tests/rls.test.mjs
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
       - if: always()
         run: pnpm exec supabase stop --no-backup

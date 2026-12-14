@@ -1,17 +1,19 @@
-import { PGlite } from '@electric-sql/pglite';
-import { pg_trgm } from '@electric-sql/pglite/contrib/pg_trgm';
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
-const HERE = path.dirname(fileURLToPath(import.meta.url));
-const db = new PGlite({ extensions: { pg_trgm } });
-// Runs every migration in order against an embedded Postgres, then checks the access rules.
-// Usage: npm i -D @electric-sql/pglite && node supabase/tests/rls.test.mjs
-const MIGS = fs.readdirSync(path.join(HERE, '..', 'migrations')).filter(f => f.endsWith('.sql')).sort().map(f => path.join(HERE, '..', 'migrations', f));
-await db.exec(fs.readFileSync(path.join(HERE, 'stubs.sql'), 'utf8'));
-for (const m of MIGS) await db.exec(fs.readFileSync(m, 'utf8'));
-console.log('migration ran');
-const U = { F: '00000000-0000-0000-0000-0000000000f1', A: '00000000-0000-0000-0000-0000000000a1', B: '00000000-0000-0000-0000-0000000000b1', O: '00000000-0000-0000-0000-0000000000c1' };
+import { randomUUID } from 'crypto';
+import { live, openDb } from './db.mjs';
+// Checks the access rules: row level security, grants and the triggers that decide on the server.
+// Usage: node supabase/tests/rls.test.mjs
+//   runs every migration in an embedded Postgres, then the checks.
+// Or: DATABASE_URL=postgresql://... node supabase/tests/rls.test.mjs
+//   runs the checks on a real Supabase database that already has the migrations, such as the
+//   local stack or staging, and rolls everything back at the end (see db.mjs).
+const db = await openDb();
+console.log('checking the access rules on ' + db.where);
+// A shared database may already hold these people, handles and codes, so there they are made unique.
+const tag = live ? '_' + randomUUID().slice(0, 6) : '';
+const id = fixed => live ? randomUUID() : fixed;
+const U = { F: id('00000000-0000-0000-0000-0000000000f1'), A: id('00000000-0000-0000-0000-0000000000a1'), B: id('00000000-0000-0000-0000-0000000000b1'), O: id('00000000-0000-0000-0000-0000000000c1') };
+const h = handle => handle + tag;
+const INVITE = live ? ('TEST' + randomUUID().replace(/-/g, '').slice(0, 12)).toUpperCase() : 'INVITE2026AB';
 let pass = 0, failed = 0;
 const ok = (cond, label) => { if (cond) { pass++; console.log('  ok   ', label); } else { failed++; console.log('  FAIL ', label); } };
 const admin = async () => { await db.exec("reset role; select set_config('request.jwt.claims', '', false);"); };
@@ -21,17 +23,17 @@ const q = async (sql, params) => (await db.query(sql, params)).rows;
 const err = async (fn) => { try { await fn(); return ''; } catch (e) { return String(e.message || e); } };
 
 await admin();
-for (const [k, id] of Object.entries(U)) await q('insert into auth.users (id, email) values ($1, $2)', [id, k + '@test']);
+for (const [k, uid] of Object.entries(U)) await q('insert into auth.users (id, email) values ($1, $2)', [uid, k.toLowerCase() + tag + '@test']);
 await q("insert into public.account_private (user_id, country, age_status) values ($1,'AU','over16'),($2,'AU','over16'),($3,'US','declared'),($4,'AU','unchecked')", [U.F, U.A, U.B, U.O]);
 await q("insert into public.user_roles (user_id, role) values ($1, 'founder')", [U.F]);
-await q("insert into public.invites (code, created_by, max_uses) values ('INVITE2026AB', $1, 10)", [U.F]);
+await q('insert into public.invites (code, created_by, max_uses) values ($1, $2, 10)', [INVITE, U.F]);
 
 console.log('joining');
-await as('F'); ok(!(await err(() => q("select public.join_lightstack('Chris Christie', 'chris', 'INVITE2026AB')"))), 'founder joins with the invite');
-await as('A'); ok(!(await err(() => q("select public.join_lightstack('Ann Lee', 'ann', 'INVITE2026AB')"))), 'member A joins');
-ok((await err(() => q("select public.join_lightstack('Ann Again', 'ann2', 'INVITE2026AB')"))).includes('already_joined'), 'cannot join twice');
-await as('B'); ok(!(await err(() => q("select public.join_lightstack('Ben Ng', 'ben', 'INVITE2026AB')"))), 'member B (US, declared 16+) joins');
-await as('O'); ok((await err(() => q("select public.join_lightstack('Olly', 'olly', 'INVITE2026AB')"))).includes('age_check_needed'), 'Australian without an age check cannot join');
+await as('F'); ok(!(await err(() => q('select public.join_lightstack($1, $2, $3)', ['Chris Christie', h('chris'), INVITE]))), 'founder joins with the invite');
+await as('A'); ok(!(await err(() => q('select public.join_lightstack($1, $2, $3)', ['Ann Lee', h('ann'), INVITE]))), 'member A joins');
+ok((await err(() => q('select public.join_lightstack($1, $2, $3)', ['Ann Again', h('ann2'), INVITE]))).includes('already_joined'), 'cannot join twice');
+await as('B'); ok(!(await err(() => q('select public.join_lightstack($1, $2, $3)', ['Ben Ng', h('ben'), INVITE]))), 'member B (US, declared 16+) joins');
+await as('O'); ok((await err(() => q('select public.join_lightstack($1, $2, $3)', ['Olly', h('olly'), INVITE]))).includes('age_check_needed'), 'Australian without an age check cannot join');
 await as('O'); ok((await q('select count(*)::int as n from public.posts'))[0].n === 0 && (await q('select count(*)::int as n from public.profiles'))[0].n === 0, 'non member sees no posts or profiles');
 await as('A'); ok((await err(() => q("update public.profiles set website = 'javascript:alert(1)' where id = $1", [U.A]))).includes('check'), 'website must be https');
 await as('A'); ok((await err(() => q("insert into public.user_roles (user_id, role) values ($1, 'founder')", [U.A]))).length > 0, 'member cannot make themselves founder');
@@ -61,7 +63,7 @@ await q('insert into public.saves (user_id, post_id) values ($1, $2)', [U.B, p1.
 await q('insert into public.follows (follower_id, followee_id) values ($1, $2)', [U.B, U.A]);
 await as('A');
 ok((await q('select like_count from public.posts where id = $1', [p1.id]))[0].like_count === 1, 'like count kept by the server');
-ok((await q("select type from public.notifications where user_id = $1 order by created_at", [U.A])).map(r => r.type).join(',') === 'like,follow', 'photographer is told about the like and the follow');
+ok((await q('select type from public.notifications where user_id = $1 order by type', [U.A])).map(r => r.type).join(',') === 'follow,like', 'photographer is told about the like and the follow');
 ok((await q('select count(*)::int as n from public.saves'))[0].n === 0, 'saves are private');
 ok((await q('select public.save_count($1) as n', [p1.id]))[0].n === 1, 'photographer can see how many saved');
 await as('B'); ok((await q('select public.save_count($1) as n', [p1.id]))[0].n === null, 'others cannot');
@@ -82,7 +84,7 @@ await as('F'); await q('insert into public.picks (post_id, picked_by) values ($1
 await as('A'); ok((await q("select count(*)::int as n from public.notifications where user_id = $1 and type = 'pick'", [U.A]))[0].n === 1, 'photographer is told about the Pick');
 await as('B'); await q("insert into public.reports (reporter_id, target_type, target_id, reason, status) values ($1, 'post', $2, 'spam', 'dismissed')", [U.B, p1.id]);
 await as('A'); ok((await q('select count(*)::int as n from public.reports'))[0].n === 0, 'reported member cannot see the report');
-await as('F'); ok((await q("select status from public.reports"))[0].status === 'open', 'staff see the report, filed as open');
+await as('F'); ok((await q('select status from public.reports where target_id = $1', [p1.id]))[0]?.status === 'open', 'staff see the report, filed as open');
 await as('B'); await q('insert into public.blocks (blocker_id, blocked_id) values ($1, $2)', [U.B, U.A]);
 ok((await q('select count(*)::int as n from public.posts where author_id = $1', [U.A]))[0].n === 0, 'blocked photographer disappears from the feed');
 ok((await q('select count(*)::int as n from public.profiles where id = $1', [U.A]))[0].n === 0, 'and from search');
@@ -92,7 +94,7 @@ await as('A'); ok((await err(() => q('select public.set_suspended($1, true)', [U
 await as('F'); await q("select public.moderate_post($1, 'removed', 'test')", [p1.id]);
 await as('B'); await q('delete from public.blocks where blocker_id = $1', [U.B]);
 ok((await q('select count(*)::int as n from public.posts where id = $1', [p1.id]))[0].n === 0, 'removed post is hidden from members');
-await as('F'); ok((await q("select action from public.audit_log"))[0].action === 'post_removed', 'staff action is logged');
+await as('F'); ok((await q('select action from public.audit_log where target_id = $1', [p1.id]))[0]?.action === 'post_removed', 'staff action is logged');
 
 console.log('storage and verification');
 await as('A'); ok(!(await err(() => q("insert into storage.objects (bucket_id, name) values ('photos', $1)", [U.A + '/p/1.jpg']))), 'member uploads into their own folder');
@@ -102,4 +104,5 @@ await asService(); await q("update public.photos set verification = 'raw', raw_s
 await as('A'); ok((await q('select verification from public.photos where id = $1', [ph.id]))[0].verification === 'raw', 'the verification job can mark it');
 await admin();
 console.log(`\n${pass} passed, ${failed} failed`);
+await db.close();
 process.exit(failed ? 1 : 0);
