@@ -1,69 +1,44 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+import { FeatureIcon, Logo } from '@/components/marks';
+
+/** The four promises from the app's welcome screen, in the prototype's words. */
+const FEATURES = [
+  { icon: 'cam', title: 'Photographs only', body: 'No video, reels or stories. Up to 10 photos per post, shown uncropped.' },
+  { icon: 'seal', title: 'Verified with RAW', body: 'Match photos to their RAW files and they carry a verified badge.' },
+  { icon: 'spark', title: 'AI is labelled', body: 'AI edits are fine and get a label. Generated images are not allowed.' },
+  { icon: 'cal', title: 'One post a day', body: 'Share your best frames, not the whole shoot.' },
+] as const;
+
+/** The web app (app.<domain>). Store badges join it once the apps are listed. */
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL;
 
 export default function Home() {
   return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className={styles.intro}>
-          <h1>
-            To get started, edit the{" "}
-            <code className={styles.code}>page.tsx</code> file.
-          </h1>
-          <p>
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className={styles.secondary}
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
+    <main className="welcome">
+      <div className="appicon">
+        <Logo size={48} />
+      </div>
+      <h1>LightStack</h1>
+      <p className="sub">Photo sharing for photographers.</p>
+      <ul className="feats">
+        {FEATURES.map(f => (
+          <li key={f.title}>
+            <span className={f.icon === 'seal' ? 'fi b' : 'fi'}>
+              <FeatureIcon name={f.icon} />
+            </span>
+            <div>
+              <b>{f.title}</b>
+              <p>{f.body}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
+      {APP_URL ? (
+        <a className="get" href={APP_URL}>
+          Open LightStack
+        </a>
+      ) : null}
+      <p className="fine">LightStack is in a private beta. Join with the invite link you were sent.</p>
+      <p className="foot">LightStack, photo sharing for photographers</p>
+    </main>
   );
 }
