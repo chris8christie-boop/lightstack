@@ -1,0 +1,79 @@
+# Runs on every push and pull request. Phase 0 exit check: all three jobs green.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DO_NOT_TRACK: '1'
+  SUPABASE_TELEMETRY_DISABLED: '1'
+  EXPO_NO_TELEMETRY: '1'
+  NEXT_TELEMETRY_DISABLED: '1'
+
+jobs:
+  checks:
+    name: Typecheck, lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      # unit tests in every package, plus the Edge Function tests
+      - run: pnpm test
+      # row level security and read function checks against an embedded Postgres
+      - run: pnpm test:db
+
+  builds:
+    name: Build the site and bundle the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @lightstack/site build
+      # bundles only (no native build): catches imports that break on one platform
+      - name: Bundle the app for the web, iOS and Android
+        working-directory: apps/mobile
+        run: |
+          for platform in web ios android; do
+            npx expo export --platform "$platform" --output-dir "dist/$platform"
+          done
+
+  supabase:
+    name: Migrations and seed on the Supabase stack
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # applies every migration and seed.sql to real Postgres with Supabase's auth and storage
+      - run: pnpm exec supabase start -x studio,imgproxy,logflare,vector,supavisor
+      - run: pnpm db:seed
+      - if: always()
+        run: pnpm exec supabase stop --no-backup
