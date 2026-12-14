@@ -407,6 +407,9 @@ isOneToOne: false
 "blocked":
 { Args: { "a": string,"b": string }; Returns: boolean
                            },
+"founders":
+{ Args: Record<PropertyKey, never>; Returns: string[]
+                           },
 "has_role":
 { Args: { "r": Database["public"]['Enums']["app_role"],"uid": string }; Returns: boolean
                            },

@@ -4,7 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-// Checks the read functions (search_posts, monographs, liked_by) against the access rules.
+// Checks the read functions (search_posts, monographs, liked_by, founders) against the access rules.
 // Runs every migration in order against an embedded Postgres, like rls.test.mjs.
 // Usage: node supabase/tests/read.test.mjs
 const HERE = path.dirname(fileURLToPath(import.meta.url));
@@ -123,6 +123,18 @@ await as('A');
 ok((await q('select user_id from public.liked_by($1)', [[a1]]))[0].user_id === U.B, 'otherwise the latest like');
 await as('A'); await q('insert into public.blocks (blocker_id, blocked_id) values ($1, $2)', [U.A, U.B]);
 ok((await q('select user_id from public.liked_by($1)', [[a1]]))[0].user_id !== U.B, 'blocked people are never named');
+
+console.log('founders');
+await as('B');
+const fs1 = await q('select * from public.founders() as id');
+ok(fs1.length === 1 && fs1[0].id === U.F, 'members see who the founder is');
+ok((await err(() => q('select * from public.user_roles where user_id = $1', [U.F]))) === '' && (await q('select * from public.user_roles where user_id = $1', [U.F])).length === 0, 'but still cannot read anyone else\'s roles');
+await admin();
+await q("insert into auth.users (id, email) values ('00000000-0000-0000-0000-0000000000d1', 'D@test')");
+await db.exec("reset role; select set_config('request.jwt.claims', '" + JSON.stringify({ sub: '00000000-0000-0000-0000-0000000000d1', role: 'authenticated' }) + "', false); set role authenticated;");
+ok((await q('select * from public.founders()')).length === 0, 'someone who has not joined sees no one');
+await asAnon();
+ok(/permission denied/.test(await err(() => q('select * from public.founders()'))), 'signed out visitors cannot ask');
 
 await admin();
 console.log(`\n${pass} passed, ${failed} failed`);
