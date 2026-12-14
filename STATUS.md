@@ -2,21 +2,24 @@
 
 Updated 14 December 2026.
 
-Phase 0 is built and passes every check that can run here. Its exit checks (CI green, the access rules against staging, the app on real phones) wait on the access listed under Needs Chris. Phase 1 screens are built and work end to end on the web build against the local Supabase stack.
+Phase 0 is built, pushed to GitHub, and CI is green. Two of its exit checks remain: the access rules on staging, and the app on real phones. Both wait on access listed under Needs Chris. Phase 1 screens are built and work end to end on the web build against the local Supabase stack.
 
 ## Done
 
 ### Phase 0: foundations
 
-* **Repository.** pnpm workspaces for `apps/mobile` (Expo SDK 58), `apps/site` (Next.js 16), `packages/core`, `packages/db` and `services/verify`, with TypeScript strict everywhere. The commands from CLAUDE.md work: `pnpm dev:mobile`, `pnpm dev:site`, `pnpm test` and `pnpm test:db`. There are also `pnpm typecheck`, `pnpm lint`, `pnpm check` (all four), `pnpm db:start`, `pnpm db:seed`, `pnpm db:reset` and `pnpm db:types`.
-* **CI** (`.github/workflows/ci.yml`), in three jobs:
+* **Repository.** On GitHub at `chris8christie-boop/lightstack`, branch `main`. pnpm workspaces for `apps/mobile` (Expo SDK 58), `apps/site` (Next.js 16), `packages/core`, `packages/db` and `services/verify`, with TypeScript strict everywhere. The commands from CLAUDE.md work: `pnpm dev:mobile`, `pnpm dev:site`, `pnpm test` and `pnpm test:db`. There are also `pnpm typecheck`, `pnpm lint`, `pnpm check` (all four), `pnpm db:start`, `pnpm db:seed`, `pnpm db:reset` and `pnpm db:types`.
+* **CI** (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests, in three jobs:
   * typecheck, lint, unit tests, Edge Function tests and the database checks
   * the site build, and the app bundled for the web, iOS and Android
-  * the real Supabase stack with every migration and the seed
+  * the real Supabase stack with every migration, the seed, and the 44 access rule checks
 
-  It has not run yet, because there is no GitHub repository.
-* **Deploy to staging** (`.github/workflows/staging.yml`) runs by hand. It pushes the migrations and deploys the onboard function once the staging secrets are added.
-* **Database, on the local stack.** The migrations apply. Two later migrations add the read functions (search, monographs, liked by) and `founders()`. All 44 row level security checks and all 31 read function checks pass.
+  The first run passed all three jobs.
+* **Deploy to staging** (`.github/workflows/staging.yml`) runs by hand once the staging secrets are added. It:
+  1. pushes the migrations
+  2. runs the 44 access rule checks on staging, inside one transaction that is rolled back, so staging keeps no test data
+  3. deploys the onboard function
+* **Database, on the local stack.** The migrations apply. Two later migrations add the read functions (search, monographs, liked by) and `founders()`. All 44 row level security checks and all 31 read function checks pass on the embedded database. The 44 access rule checks also pass on the real local stack, with Supabase's own auth and storage, and leave no data behind.
 * **Environment variables.** `.env.example` lists every variable and where it lives. The repository holds no secrets.
 * **App shell.**
   * Navigation: a floating tab bar on phones and a side bar from 900 wide.
@@ -64,34 +67,33 @@ Phase 0 is built and passes every check that can run here. Its exit checks (CI g
 * **Last full check** (14 December, all passing):
   * typecheck and lint in every package
   * 378 core tests, 7 onboard tests and 1 verify test
-  * 44 and 31 database checks
+  * 44 and 31 database checks, and the 44 again on the real local stack
   * the site build
   * the app bundled for the web, iOS and Android from a clean checkout
 
 ## In progress
 
-* **Phase 0 exit checks.** CI green, the access rules against staging, and the app on an iPhone and an Android phone. Each waits on an item under Blocked.
+* **Phase 0 exit checks.** CI is green. The access rules on staging, and the app on an iPhone and an Android phone, each wait on an item under Blocked.
 * **Verify with RAW in Create** (SPEC 5.6, item 6). Pairing on the device comes next. The upload and the badge need the phase 2 verify job.
 * **Sign in with Apple and Google, and links that open the app** from `/join/<code>`. These need the developer accounts and the domain.
 * **A known gap until phase 2.** AI labels found in files are decided on the device. The database keeps a file label locked once set, but only the phase 2 server check stops a member faking it (rule 3).
 
 ## Blocked
 
-* **Pushing the code.** There is no GitHub repository yet. Everything is committed locally, and a git bundle of the full history comes with this update.
-* **Supabase staging.** This environment cannot reach Supabase's servers. Either:
-  * add the staging secrets to GitHub and run "Deploy to staging", or
-  * allow this environment to reach Supabase.
-* **Running on iPhone and Android.** There is no simulator or phone here. Both bundles build cleanly. A run on a phone needs an EAS build (Expo account), or `pnpm dev:mobile` with Expo Go.
+* **Supabase staging.** This environment cannot reach Supabase's servers, but GitHub Actions can. Once the staging secrets are in GitHub, "Deploy to staging" does the rest.
+* **Running on iPhone and Android.** There is no simulator or phone here. Both bundles build cleanly in CI. A run on a phone needs one of these:
+  * an EAS build, which needs an Expo account
+  * `pnpm dev:mobile` on your computer, with Expo Go on your phone
+  * a Mac with Xcode shared with this session through Remote Control in the Claude desktop app, so the iOS simulator can run there
 
 ## Needs Chris
 
 Access and keys, one at a time:
 
-1. **A private GitHub repository** for LightStack, attached to Claude Code, so the work can be pushed and CI can run.
-2. **Supabase staging** in the Sydney region. Add three things as secrets in a GitHub environment called `staging`:
-   * the project ref
-   * the database password
-   * an access token
+1. **Supabase staging** in the Sydney region. In GitHub, under Settings, Environments, make an environment called `staging` and add three secrets:
+   * `SUPABASE_DB_URL`: in the Supabase project, Connect, then the Session pooler connection string, with the database password in place of `[YOUR-PASSWORD]`. A password of only letters and numbers is easiest, because symbols must be percent encoded in the string.
+   * `SUPABASE_PROJECT_REF`: the project ref, from Project Settings
+   * `SUPABASE_ACCESS_TOKEN`: a personal access token, from Account, Access Tokens
 
    Staging also needs these settings:
    * Confirm email on
@@ -99,13 +101,13 @@ Access and keys, one at a time:
    * `AGE_CHECK_STUB` (see Legal sign offs)
    * Require screening off until the screen function exists (otherwise posts wait at Checking)
    * the site and redirect URLs
-3. **App store and build accounts:**
+2. **App store and build accounts:**
    * an Expo account for EAS builds
    * the Apple Developer Program, for the bundle id, TestFlight and Sign in with Apple
    * the Google Play Console, for the package name and internal testing
    * Vercel, for the site and the web app
-4. **The domain** (SPEC 16). It is needed for the site, the web app at `app.<domain>`, invite links and universal links.
-5. **Later, for phase 2:**
+3. **The domain** (SPEC 16). It is needed for the site, the web app at `app.<domain>`, invite links and universal links.
+4. **Later, for phase 2:**
    * Sentry
    * PostHog
    * Cloudflare Turnstile
