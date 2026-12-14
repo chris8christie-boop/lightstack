@@ -1,6 +1,11 @@
-# Applies the migrations and deploys the Edge Functions to the staging project.
-# Run it by hand from the Actions tab. Needs these secrets in the "staging" environment:
-# SUPABASE_ACCESS_TOKEN, SUPABASE_PROJECT_REF and SUPABASE_DB_PASSWORD.
+# Applies the migrations to the staging project, runs the access rule tests there and
+# deploys the Edge Functions. Run it by hand from the Actions tab.
+#
+# Needs three secrets in the "staging" environment:
+# * SUPABASE_DB_URL: the Session pooler connection string from the project's Connect
+#   dialog, with the database password in place of [YOUR-PASSWORD]
+# * SUPABASE_PROJECT_REF: the project ref, from Project Settings
+# * SUPABASE_ACCESS_TOKEN: a personal access token, from Account, Access Tokens
 name: Deploy to staging
 
 on:
@@ -21,7 +26,8 @@ jobs:
     timeout-minutes: 15
     env:
       SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_REF: ${{ secrets.SUPABASE_PROJECT_REF }}
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
       DO_NOT_TRACK: '1'
       SUPABASE_TELEMETRY_DISABLED: '1'
     steps:
@@ -32,6 +38,19 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec supabase link --project-ref "${{ secrets.SUPABASE_PROJECT_REF }}"
-      - run: pnpm exec supabase db push
-      - run: pnpm exec supabase functions deploy onboard
+      - name: Check the secrets are there
+        run: |
+          missing=0
+          for name in SUPABASE_DB_URL SUPABASE_PROJECT_REF SUPABASE_ACCESS_TOKEN; do
+            if [ -z "${!name}" ]; then echo "::error::Add $name to the staging environment's secrets"; missing=1; fi
+          done
+          exit $missing
+      - name: Apply the migrations
+        run: pnpm exec supabase db push --remote="$SUPABASE_DB_URL" --yes
+      - name: Access rule tests on staging
+        # every check runs inside one transaction that is rolled back, so staging keeps no test data
+        run: node supabase/tests/rls.test.mjs
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Deploy the Edge Functions
+        run: pnpm exec supabase functions deploy onboard --remote="$SUPABASE_PROJECT_REF" --yes
