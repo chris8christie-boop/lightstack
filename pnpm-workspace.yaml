@@ -1,0 +1,11 @@
+packages:
+  - apps/*
+  - packages/*
+  - services/*
+
+# Packages allowed to run install scripts (pnpm blocks the rest).
+onlyBuiltDependencies:
+  - supabase
+  - esbuild
+  - sharp
+  - unrs-resolver

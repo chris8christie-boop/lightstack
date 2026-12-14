@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node"],
+    // Binary parsing code reads typed arrays inside explicit bounds checks.
+    "noUncheckedIndexedAccess": false
+  },
+  "include": ["src", "test", "vitest.config.ts"]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@lightstack/verify",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Verification job: RAW and Content Credentials checks, and the server side AI marker check. Phase 2.",
+  "scripts": {
+    "test": "vitest run --passWithNoTests",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint ."
+  },
+  "dependencies": {
+    "@lightstack/core": "workspace:*",
+    "@supabase/supabase-js": "^2.120.0"
+  },
+  "devDependencies": {
+    "vitest": "^5.1.2"
+  }
+}
