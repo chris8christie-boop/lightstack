@@ -9,7 +9,8 @@
   "scripts": {
     "dev:mobile": "pnpm --filter @lightstack/mobile start",
     "dev:site": "pnpm --filter @lightstack/site dev",
-    "test": "pnpm -r --if-present test",
+    "test": "pnpm -r --if-present test && pnpm test:functions",
+    "test:functions": "node --experimental-strip-types --test \"supabase/functions/**/*.test.mjs\"",
     "test:db": "node supabase/tests/rls.test.mjs && node supabase/tests/read.test.mjs",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm -r --if-present lint",
@@ -22,12 +23,13 @@
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",
-    "supabase": "^3.6.0",
-    "typescript": "~6.0.3",
     "@eslint/js": "^10.0.1",
+    "@supabase/supabase-js": "^2.120.0",
+    "@types/node": "^22.20.8",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",
-    "typescript-eslint": "^8.75.0",
-    "@types/node": "^22.20.8"
+    "supabase": "^3.6.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0"
   }
 }
