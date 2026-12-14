@@ -428,8 +428,18 @@ isOneToOne: false
 "join_lightstack":
 { Args: { "p_code"?: string,"p_handle": string,"p_name": string }; Returns: undefined
                            },
+"liked_by":
+{ Args: { "p_posts": (string)[] }; Returns: {
+              "avatar_path": string,"handle": string,"name": string,"post_id": string,"user_id": string
+            }[]
+                           },
 "moderate_post":
 { Args: { "p_note"?: string,"p_post": string,"p_status": string }; Returns: undefined
+                           },
+"monographs":
+{ Args: { "p_author"?: string }; Returns: {
+              "author_id": string,"cover_height": number,"cover_path": string,"cover_thumb": string,"cover_width": number,"first_at": string,"first_post": string,"foreword": string,"last_at": string,"photo_count": number,"post_count": number,"series_key": string,"title": string
+            }[]
                            },
 "post_tags":
 { Args: { "caption": string }; Returns: (string)[]
@@ -440,6 +450,34 @@ isOneToOne: false
 "save_count":
 { Args: { "p_post": string }; Returns: number
                            },
+"search_posts":
+{ Args: { "p_before"?: string,"p_filter"?: string,"p_limit"?: number,"p_query"?: string }; Returns: {
+              "ai_label": string,
+"ai_reason": string,
+"author_id": string,
+"caption": string,
+"capture_type": string,
+"comment_count": number,
+"created_at": string,
+"genre": string | null,
+"id": string,
+"lighting": string,
+"like_count": number,
+"location": string,
+"photo_count": number,
+"series": string,
+"series_key": string | null,
+"status": string,
+"tags": (string)[],
+"updated_at": string,
+"white_border": boolean
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "posts"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "set_suspended":
 { Args: { "p_note"?: string,"p_on": boolean,"p_user": string }; Returns: undefined
                            }
