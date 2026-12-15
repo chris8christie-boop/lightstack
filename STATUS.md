@@ -20,7 +20,13 @@ Phase 0 is built, pushed to GitHub, CI is green, and staging is live with the ac
   2. runs the 51 access rule checks on staging, inside one transaction that is rolled back, so staging keeps no test data
   3. deploys the onboard function
   4. sets the auth settings: anonymous sign ins, confirm email, six digit codes, the site and redirect addresses
-  5. turns screening on or off, if chosen when starting the run (it is off on staging, so posts don't wait at Checking)
+  5. sets the age check stand in (`AGE_CHECK_STUB`), as SPEC 14 asks for staging in phase 1
+  6. prints the public settings a web build needs, and checks that joining works end to end: an anonymous sign in and the onboard function, with the test member deleted afterwards (passes)
+  7. turns screening on or off, if chosen when starting the run (it is off on staging, so posts don't wait at Checking)
+
+  "Beta tools" (`.github/workflows/beta.yml`) makes invite links and gives a member the founder role on staging. One invite with 30 uses exists.
+* **The website on Vercel.** Chris connected the repository to Vercel, which builds `apps/site` on every push.
+* **The web app, ready for Vercel.** `apps/mobile/vercel.json` and `apps/mobile/.env.production` (public values only: the staging URL and publishable key) let Vercel build the app from `apps/mobile` with no settings. Checked locally: the built app opens, and join links work.
 * **Database, on the local stack.** The migrations apply. Later migrations add the read functions (search, monographs, liked by), `founders()`, and the kit update's spam guard, report reason and `feed_prefs`. All 51 row level security checks and all 31 read function checks pass on the embedded database. The 51 access rule checks also pass on the real local stack, with Supabase's own auth and storage, and leave no data behind.
 * **Environment variables.** `.env.example` lists every variable and where it lives. The repository holds no secrets.
 * **App shell.**
@@ -93,6 +99,7 @@ Phase 0 is built, pushed to GitHub, CI is green, and staging is live with the ac
 
 ## Blocked
 
+* **The web app online.** It needs a second Vercel project from this repository, with Root Directory `apps/mobile`. Only Chris can do that in his Vercel account (or by adding a `VERCEL_TOKEN` secret).
 * **Sign in codes on staging.** Supabase won't send our code emails until the project has its own email sender (SMTP). Until then, joining by invite works, but Keep your account and Sign in on another device do not. This needs an email service and the domain.
 * **Running on iPhone and Android.** There is no simulator or phone here. Both bundles build cleanly in CI. A run on a phone needs one of these:
   * an EAS build, which needs an Expo account
@@ -135,8 +142,12 @@ Decisions (SPEC 16):
 
 Legal sign offs (nothing was guessed):
 
-* **Country signals.** `onboard` treats a member as Australian when any signal says Australia: IP country, store region, device region or phone locale. Is that the right reading of "reasonable steps"? Which IP country header the Supabase Edge runtime passes is still to be confirmed on staging.
-* **The private beta in Australia.** SPEC asks for the age step to be stubbed on staging. `AGE_CHECK_STUB` is not set on staging yet. With it set, an Australian tester who confirms they are 16 or older can join. May invited Australian photographers join the beta that way, or must they wait for the real age check?
+* **Country signals.** `onboard` treats a member as Australian when any signal says Australia: IP country, store region, device region or phone locale. Is that the right reading of "reasonable steps"?
+* **The IP country does not reach onboard** (tested on staging, 15 December). Supabase passes none of the country headers the function looks for, so today the country comes only from the phone's region, locale and store. The options, for the lawyer to weigh with the question above:
+  * look the address up in a country database inside onboard (for example MaxMind GeoLite2, free with a licence, or a paid lookup service)
+  * send the app's onboard call through Vercel, which adds the visitor's country
+  * rely on the device signals and the age check provider
+* **The private beta in Australia.** SPEC asks for the age step to be stubbed on staging, and it is (so Chris can join from Australia to test). With it, an Australian who confirms they are 16 or older can join. May invited Australian photographers join the beta that way, or must they wait for the real age check? Until a lawyer answers, invite links should go only to photographers outside Australia.
 * **The Australian refusal message.** Without the stub, an Australian sees: "Joining from Australia needs an age check, which is not ready yet." Is that wording acceptable?
 * **RAW wording, for phase 2.** The prototype says "The RAW file was never uploaded". SPEC 7 uploads the RAW for the server check, then deletes it. The wording must match what happens.
 
