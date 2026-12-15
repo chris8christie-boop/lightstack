@@ -758,6 +758,7 @@ const styles = StyleSheet.create({
     paddingTop: 9,
     paddingBottom: 9,
     paddingHorizontal: 14,
-    fontSize: 15,
+    // iPhone Safari zooms the page into any text box under 16 pt
+    fontSize: Platform.OS === 'web' ? 16 : 15,
   },
 });

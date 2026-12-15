@@ -4,7 +4,7 @@
  */
 import { GENRES } from '@lightstack/core';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 
 import { Icon, type IconName } from '@/components/icons';
 import { Chip, MAX_FONT_SCALE, Press, Switch, T } from '@/components/ui';
@@ -145,7 +145,8 @@ const styles = StyleSheet.create({
     minHeight: 52,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
-  input: { flex: 1, minHeight: 44, fontSize: 15, textAlign: 'right', paddingVertical: 0 },
+  // iPhone Safari zooms the page into any text box under 16 pt
+  input: { flex: 1, minHeight: 44, fontSize: Platform.OS === 'web' ? 16 : 15, textAlign: 'right', paddingVertical: 0 },
   opts: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, paddingVertical: 12, borderBottomWidth: StyleSheet.hairlineWidth },
   gf: { marginTop: 8, marginHorizontal: 2 },
 });
