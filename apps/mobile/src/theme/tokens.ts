@@ -1,5 +1,5 @@
 /**
- * LightStack design tokens, taken from design/tokens.md and the prototype's stylesheet.
+ * Lightstack design tokens, taken from design/tokens.md and the prototype's stylesheet.
  * Sizes are points on phones and CSS pixels on the web.
  */
 import { Platform } from 'react-native';
@@ -109,20 +109,16 @@ export const radius = {
   sheetWide: 14,
   menuRow: 16,
   card: 12,
-  tabBar: 30,
-  tabPill: 25,
   pill: 11,
 } as const;
 
 export const size = {
-  tabBarHeight: 60,
-  tabBarPadding: 5,
-  tabBarMaxWidth: 340,
-  tabBarGap: 10,
+  /** the classic tab bar: full width, 50 plus the bottom safe area */
+  tabBar: 50,
   topBar: 50,
   postHeader: 56,
   actionRow: 48,
-  actionIcon: 26,
+  actionIcon: 24,
   button: 36,
   buttonSm: 32,
   buttonLg: 46,
@@ -132,8 +128,8 @@ export const size = {
   menuRow: 54,
   touch: 44,
   sideBar: 236,
-  /** Room under scrolling content so the floating tab bar never covers the last item. */
-  bottomInset: 104,
+  /** Room under scrolling content above the tab bar (the prototype's main padding, less the bar). */
+  bottomInset: 14,
 } as const;
 
 /** Wide screens get the side bar and the side panel layouts. */

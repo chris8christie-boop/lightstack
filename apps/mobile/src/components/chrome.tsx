@@ -1,42 +1,31 @@
 /**
- * The app's frame: the phone top bar, the floating tab bar, and the side bar on wide screens.
- * Matches the prototype's header.top, nav.tabs and nav.side.
+ * The app's frame: the phone top bar, the classic tab bar pinned to the bottom, and the side bar on
+ * wide screens. Matches the prototype's header.top, nav.tabs and nav.side (SPEC 5.1).
  */
-import { BlurView } from 'expo-blur';
 import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { type ReactNode } from 'react';
-import { Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
+import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useUnread } from '@/api/activity';
 import { useSession } from '@/lib/session';
-import { shadow } from '@/theme/shadow';
 import { useLayout, useTheme } from '@/theme/theme';
 import { size, track } from '@/theme/tokens';
 
 import { Avatar } from './Avatar';
-import { Icon, Logo, type IconName } from './icons';
+import { Icon, type IconName } from './icons';
 import { IconButton, Press, T } from './ui';
+import { Wordmark } from './wordmark';
 
-/** The appearance toggle, labelled as in the prototype. */
+/** The appearance toggle: a line moon in light mode and a line sun in dark mode, labelled as in the prototype. */
 export function AppearanceButton() {
   const { scheme, toggle } = useTheme();
   const next = scheme === 'dark' ? 'light' : 'dark';
-  return <IconButton icon="appearance" label={`Appearance is ${scheme}. Switch to ${next}.`} onPress={toggle} />;
+  return <IconButton icon={scheme === 'dark' ? 'sun' : 'moon'} label={`Appearance is ${scheme}. Switch to ${next}.`} onPress={toggle} />;
 }
 
-function Wordmark({ side }: { side?: boolean }) {
-  return (
-    <View style={styles.brandRow}>
-      <Logo size={side ? 28 : 24} />
-      <T variant={side ? 'wordmarkSide' : 'wordmark'} numberOfLines={1}>
-        LightStack
-      </T>
-    </View>
-  );
-}
-
-/** Phone top bar: the wordmark in the centre, tools on the right. Hidden on wide screens. */
+/** Phone top bar: the script wordmark in the centre, tools on the right. Hidden on wide screens. */
 export function TopBar({ left, right }: { left?: ReactNode; right?: ReactNode }) {
   const { c } = useTheme();
   const { wide } = useLayout();
@@ -44,10 +33,12 @@ export function TopBar({ left, right }: { left?: ReactNode; right?: ReactNode })
   if (wide) return null;
   return (
     <View style={[styles.top, { paddingTop: insets.top, backgroundColor: c.bg, borderBottomColor: c.sep }]}>
+      {/* the prototype's frosted glass, as it looks over the page */}
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: c.glass }]} />
       <View style={styles.bar}>
         <View style={styles.barSide}>{left}</View>
-        <Press label="LightStack, go to the feed" onPress={() => router.navigate('/')} style={styles.brandBtn}>
-          <Wordmark />
+        <Press label="Lightstack, go to the feed" onPress={() => router.navigate('/')} style={styles.brandBtn}>
+          <Wordmark width={113} />
         </Press>
         <View style={[styles.barSide, styles.tools]}>{right ?? <AppearanceButton />}</View>
       </View>
@@ -55,7 +46,7 @@ export function TopBar({ left, right }: { left?: ReactNode; right?: ReactNode })
   );
 }
 
-/** A tab screen's frame: the top bar on phones, and room for the tab bar under the content. */
+/** A tab screen's frame: the top bar on phones above the content. */
 export function Screen({ children, style, top }: { children: ReactNode; style?: StyleProp<ViewStyle>; top?: ReactNode }) {
   const { c } = useTheme();
   return (
@@ -66,14 +57,13 @@ export function Screen({ children, style, top }: { children: ReactNode; style?: 
   );
 }
 
-/** Space to leave under scrolling content so the floating tab bar never covers it. */
+/** Space to leave under scrolling content: the tab bar sits below the content, so only a margin. */
 export function useBottomSpace(): number {
-  const insets = useSafeAreaInsets();
   const { wide } = useLayout();
-  return wide ? 48 : size.bottomInset + insets.bottom;
+  return wide ? 48 : size.bottomInset;
 }
 
-type TabKey = 'home' | 'search' | 'monographs' | 'create' | 'profile';
+type TabKey = 'home' | 'search' | 'monographs' | 'create' | 'activity' | 'profile';
 
 const SEARCH_ROUTES = new Set(['search', 'photographers']);
 
@@ -81,11 +71,12 @@ function currentTab(name: string | undefined, wide: boolean): TabKey | null {
   if (name === 'index') return 'home';
   if (name && SEARCH_ROUTES.has(name)) return 'search';
   if (name === 'monographs') return wide ? 'monographs' : 'search';
+  if (name === 'activity') return 'activity';
   if (name === 'profile') return 'profile';
   return null;
 }
 
-/** The custom tab bar for the Tabs navigator: floating on phones, a side bar on wide screens. */
+/** The custom tab bar for the Tabs navigator: the classic bar on phones, a side bar on wide screens. */
 export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) {
   const { wide } = useLayout();
   const active = currentTab(state.routes[state.index]?.name, wide);
@@ -99,16 +90,20 @@ export function AppTabBar({ state, emitter, navigateToTab }: BottomTabBarProps) 
   };
   const create = () => router.push('/compose');
 
-  return wide ? <SideBar active={active} go={go} create={create} /> : <FloatingBar active={active} go={go} create={create} />;
+  return wide ? <SideBar active={active} go={go} create={create} /> : <TabBar active={active} go={go} create={create} />;
 }
 
 type BarProps = { active: TabKey | null; go: (name: string) => void; create: () => void };
 
-function FloatingBar({ active, go, create }: BarProps) {
+/**
+ * Classic Instagram style: flat, full width, pinned to the bottom edge above the safe area, with a solid
+ * background and a hairline on top. Five icons with no labels; the active one is filled.
+ */
+function TabBar({ active, go, create }: BarProps) {
   const { c } = useTheme();
-  const { width } = useLayout();
   const insets = useSafeAreaInsets();
-  const barW = Math.min(width - 32, size.tabBarMaxWidth);
+  const { profile } = useSession();
+  const unread = useUnread(profile?.id ?? null) && active !== 'activity';
 
   const item = (key: TabKey, label: string, onPress: () => void, child: ReactNode) => {
     const on = active === key;
@@ -120,7 +115,7 @@ function FloatingBar({ active, go, create }: BarProps) {
         accessibilityState={{ selected: on }}
         aria-current={on ? 'page' : undefined}
         onPress={onPress}
-        style={[styles.tab, on && { backgroundColor: c.fill }]}
+        style={styles.tab}
       >
         {child}
       </Press>
@@ -128,35 +123,29 @@ function FloatingBar({ active, go, create }: BarProps) {
   };
 
   return (
-    <View pointerEvents="box-none" style={[styles.floatHost, { bottom: 10 + insets.bottom }]}>
-      <View
-        accessibilityRole="tablist"
-        aria-label="Sections"
-        style={[
-          styles.float,
-          {
-            width: barW,
-            borderColor: c.glassline,
-          },
-          shadow({ y: 10, blur: 34, color: c.shadow, elevation: 10 }),
-        ]}
-      >
-        <Glass />
-        {item('home', 'Home', () => go('index'), <Icon name={active === 'home' ? 'homeFill' : 'home'} size={27} />)}
-        {item('search', 'Search', () => go('search'), <Icon name="search" size={27} />)}
-        {item('create', 'New post', create, <Icon name="create" size={27} />)}
-        {item(
-          'profile',
-          'Profile',
-          () => go('profile'),
-          <MeAvatar on={active === 'profile'} />,
-        )}
-      </View>
+    <View
+      accessibilityRole="tablist"
+      aria-label="Sections"
+      style={[styles.tabs, { height: size.tabBar + insets.bottom, paddingBottom: insets.bottom, backgroundColor: c.bg, borderTopColor: c.sep }]}
+    >
+      {item('home', 'Home', () => go('index'), <Icon name={active === 'home' ? 'homeFill' : 'home'} size={24} />)}
+      {item('search', 'Search', () => go('search'), <Icon name="search" size={24} strokeWidth={active === 'search' ? 2.9 : 2} />)}
+      {item('create', 'New post', create, <Icon name="create" size={24} />)}
+      {item(
+        'activity',
+        unread ? 'Activity, new' : 'Activity',
+        () => go('activity'),
+        <>
+          <Icon name={active === 'activity' ? 'heartFill' : 'heart'} size={24} />
+          {unread ? <View style={[styles.adot, { backgroundColor: c.heart }]} /> : null}
+        </>,
+      )}
+      {item('profile', 'Profile', () => go('profile'), <MeAvatar on={active === 'profile'} />)}
     </View>
   );
 }
 
-/** The profile tab's avatar, ringed with a small gap when its page is showing (.me-av). */
+/** The profile tab's avatar, with a thin ring and a small gap when its page is showing (.me-av). */
 function MeAvatar({ on }: { on: boolean }) {
   const { c } = useTheme();
   const { profile } = useSession();
@@ -169,38 +158,17 @@ function MeAvatar({ on }: { on: boolean }) {
   );
 }
 
-/** Frosted glass behind the floating bar. */
-function Glass() {
-  const { c, scheme } = useTheme();
-  if (Platform.OS === 'ios') {
-    return (
-      <View style={[StyleSheet.absoluteFill, styles.glassClip]}>
-        <BlurView intensity={60} tint={scheme === 'dark' ? 'systemChromeMaterialDark' : 'systemChromeMaterialLight'} style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, { backgroundColor: c.glass, opacity: 0.55 }]} />
-      </View>
-    );
-  }
-  return (
-    <View
-      style={[
-        StyleSheet.absoluteFill,
-        styles.glassClip,
-        { backgroundColor: c.glass },
-        Platform.OS === 'web' ? ({ backdropFilter: 'blur(24px) saturate(180%)' } as ViewStyle) : null,
-      ]}
-    />
-  );
-}
-
 function SideBar({ active, go, create }: BarProps) {
   const { c } = useTheme();
+  const { profile } = useSession();
+  const unread = useUnread(profile?.id ?? null) && active !== 'activity';
 
-  const item = (key: TabKey, label: string, icon: IconName, iconOn: IconName, onPress: () => void, child?: ReactNode) => {
+  const item = (key: TabKey, label: string, icon: IconName, iconOn: IconName, onPress: () => void, child?: ReactNode, a11y?: string) => {
     const on = active === key;
     return (
       <Press
         key={key}
-        label={label}
+        label={a11y ?? label}
         accessibilityRole="tab"
         accessibilityState={{ selected: on }}
         aria-current={on ? 'page' : undefined}
@@ -212,27 +180,22 @@ function SideBar({ active, go, create }: BarProps) {
         <T size={16} weight={on ? '700' : '400'} style={{ letterSpacing: track(16, -0.016) }}>
           {label}
         </T>
+        {key === 'activity' && unread ? <View style={[styles.sideDot, { backgroundColor: c.heart }]} /> : null}
       </Press>
     );
   };
 
   return (
     <View style={[styles.side, { backgroundColor: c.bg, borderRightColor: c.sep }]} accessibilityRole="tablist" aria-label="Sections">
-      <Press label="LightStack, go to the feed" onPress={() => go('index')} style={styles.sideBrand}>
-        <Wordmark side />
+      <Press label="Lightstack, go to the feed" onPress={() => go('index')} style={styles.sideBrand}>
+        <Wordmark width={113} />
       </Press>
       {item('home', 'Home', 'home', 'homeFill', () => go('index'))}
       {item('search', 'Search', 'search', 'search', () => go('search'))}
       {item('monographs', 'Monographs', 'monographs', 'monographsFill', () => go('monographs'))}
       {item('create', 'Create', 'createSquare', 'createSquare', create)}
-      {item(
-        'profile',
-        'Profile',
-        'person',
-        'person',
-        () => go('profile'),
-        <MeAvatar on={active === 'profile'} />,
-      )}
+      {item('activity', 'Activity', 'heart', 'heartFill', () => go('activity'), undefined, unread ? 'Activity, new' : 'Activity')}
+      {item('profile', 'Profile', 'person', 'person', () => go('profile'), <MeAvatar on={active === 'profile'} />)}
       <View style={{ flex: 1 }} />
       <View style={styles.sideTools}>
         <AppearanceButton />
@@ -247,17 +210,9 @@ const styles = StyleSheet.create({
   barSide: { flex: 1, flexDirection: 'row', alignItems: 'center' },
   tools: { justifyContent: 'flex-end', gap: 2 },
   brandBtn: { minHeight: 44, justifyContent: 'center' },
-  brandRow: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  floatHost: { position: 'absolute', left: 0, right: 0, alignItems: 'center', zIndex: 20 },
-  float: {
-    height: size.tabBarHeight,
-    padding: size.tabBarPadding,
-    borderRadius: size.tabBarHeight / 2,
-    flexDirection: 'row',
-    borderWidth: StyleSheet.hairlineWidth,
-  },
-  glassClip: { borderRadius: size.tabBarHeight / 2, overflow: 'hidden' },
-  tab: { flex: 1, borderRadius: 25, alignItems: 'center', justifyContent: 'center' },
+  tabs: { flexDirection: 'row', borderTopWidth: StyleSheet.hairlineWidth },
+  tab: { flex: 1, height: size.tabBar, alignItems: 'center', justifyContent: 'center' },
+  adot: { position: 'absolute', top: 42, left: '50%', marginLeft: -2.5, width: 5, height: 5, borderRadius: 2.5 },
   meAv: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   meRing: {
     width: 32,
@@ -276,7 +231,8 @@ const styles = StyleSheet.create({
     borderRightWidth: StyleSheet.hairlineWidth,
     gap: 2,
   },
-  sideBrand: { height: 52, paddingHorizontal: 12, marginBottom: 18, justifyContent: 'center' },
+  sideBrand: { height: 52, paddingHorizontal: 12, marginBottom: 18, justifyContent: 'center', alignItems: 'flex-start' },
   sideItem: { height: 50, flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 12, borderRadius: 10 },
+  sideDot: { width: 7, height: 7, borderRadius: 3.5, marginLeft: 'auto' },
   sideTools: { paddingHorizontal: 4, flexDirection: 'row', justifyContent: 'space-between' },
 });

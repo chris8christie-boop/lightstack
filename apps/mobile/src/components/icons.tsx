@@ -64,7 +64,9 @@ const DEFS = {
   monographsFill: { sw: 1.8, shapes: [{ p: BOOK, fill: true }, { p: 'M12 6.2v13.4' }] },
   create: { sw: 1.9, shapes: [{ c: [12, 12, 9.25] }, { p: 'M12 8v8M8 12h8' }] },
   createSquare: { sw: 1.9, shapes: [{ r: [3.25, 3.25, 17.5, 17.5, 5] }, { p: 'M12 8v8M8 12h8' }] },
-  appearance: { sw: 1.8, shapes: [{ c: [12, 12, 8.25] }, { p: 'M12 3.75a8.25 8.25 0 0 0 0 16.5z', fill: true }] },
+  // the appearance toggle: a line moon in light mode, a line sun in dark mode
+  moon: { sw: 1.9, shapes: [{ p: 'M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z' }] },
+  sun: { sw: 1.9, shapes: [{ c: [12, 12, 4] }, { p: 'M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4' }] },
   more: { sw: 0, shapes: [{ c: [5.5, 12, 1.6], fill: true }, { c: [12, 12, 1.6], fill: true }, { c: [18.5, 12, 1.6], fill: true }] },
   // composer rows
   location: { sw: 1.7, shapes: [{ p: 'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z' }, { c: [12, 9.5, 2.5] }] },
