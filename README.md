@@ -1,6 +1,6 @@
-# LightStack build kit
+# Lightstack build kit
 
-Everything Claude Code needs to build LightStack properly: iPhone, Android and web, on your own accounts.
+Everything Claude Code needs to build Lightstack properly: iPhone, Android and web, on your own accounts.
 
 ## What's inside
 
@@ -8,8 +8,8 @@ Everything Claude Code needs to build LightStack properly: iPhone, Android and w
 |---|---|
 | `SPEC.md` | The full build spec: every screen, the server rules, verification, safety, the law, and the build phases with exit checks |
 | `CLAUDE.md` | The working rules Claude Code follows |
-| `supabase/` | The database, ready to apply, with 44 access rule checks that already pass |
-| `design/prototype/` | The current LightStack prototype, runnable on your computer with demo posts |
+| `supabase/` | The database, ready to apply, with 51 access rule checks that already pass |
+| `design/prototype/` | The current Lightstack prototype, runnable on your computer with demo posts |
 | `design/screens/` | Screenshots of every screen |
 | `design/tokens.md` | Colours, sizes and type |
 | `design/fixtures/` | Test photos and RAW files for the photo checks |
@@ -38,7 +38,7 @@ Expect about US$45 to $65 a month to start, plus the store fees.
 
 ## Start
 
-1. Make an empty folder called `lightstack` and unzip this kit into it.
+1. Unzip the kit. It makes a folder called `lightstack`. Put it wherever you keep projects.
 2. Open Claude Code in that folder.
 3. Paste this:
 
@@ -55,7 +55,7 @@ Read CLAUDE.md and SPEC.md fully. Then start phase 0: check my machine has what'
 |---|---|
 | 0. Foundations | Repository, database live on staging, app shell running on your phone |
 | 1. Core app | Every prototype screen on iPhone, Android and web. Invite your 10 to 30 photographers through TestFlight, Play testing and the web |
-| 2. Trust and safety | Server side RAW and Content Credentials checks, screening, report and block, admin, notifications, delete account |
+| 2. Trust and safety | Server side RAW and Content Credentials checks, screening, report and block, admin, push notifications, delete account |
 | 3. Launch | Age checks for Australians, legal pages, store approval, audits. Then you switch on public sign ups |
 
 ## Things only you can do

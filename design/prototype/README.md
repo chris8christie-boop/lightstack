@@ -1,4 +1,4 @@
-# LightStack prototype
+# Lightstack prototype
 
 The current prototype, runnable on its own with demo posts. It is the visual and behaviour reference for the production build.
 

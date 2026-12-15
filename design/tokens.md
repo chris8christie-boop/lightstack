@@ -1,4 +1,4 @@
-# LightStack design tokens
+# Lightstack design tokens
 
 Taken from the prototype's stylesheet (`design/prototype/index.html`). Sizes are in points on phones and CSS pixels on the web.
 
@@ -13,7 +13,7 @@ Taken from the prototype's stylesheet (`design/prototype/index.html`). Sizes are
 | ink2 | #737373 | #A8A8A8 | Secondary text, times, placeholders |
 | ink3 | #A8A8A8 | #6B6B6B | Inactive dots, sheet handle |
 | sep | #DBDBDB | #262626 | Hairlines (0.5) |
-| fill | #EFEFEF | #363636 | Buttons, search field, active tab pill, menu rows |
+| fill | #EFEFEF | #363636 | Buttons, search field, menu rows |
 | fillh | #DBDBDB | #262626 | Pressed or hovered fill |
 | fill2 | #F5F5F5 | #1A1A1A | Photo placeholder |
 | tint | #0095F6 | #0095F6 | Primary buttons, active carousel dot, Done and Share |
@@ -24,8 +24,8 @@ Taken from the prototype's stylesheet (`design/prototype/index.html`). Sizes are
 | green | #34C759 | #30D158 | Switch on |
 | greent | #248A3D | #30D158 | Success text |
 | brand | #FF4A00 | #FF4A00 | Logo dot, verified seal |
-| glass | white at 80% | rgb(30, 30, 32) at 76% | Tab bar and top bar, with a 20 to 24 blur |
-| shadow | black at 12% | black at 60% | Tab bar and sheets |
+| glass | white at 80% | rgb(30, 30, 32) at 76% | Top bar, with a 20 to 24 blur |
+| shadow | black at 12% | black at 60% | Sheets |
 
 ## Type
 
@@ -48,8 +48,10 @@ Taken from the prototype's stylesheet (`design/prototype/index.html`). Sizes are
 
 | Element | Value |
 |---|---|
-| Tab bar | Height 60, padding 5, radius 30, width up to 340, 10 above the safe area |
-| Active tab pill | Radius 25, fill colour |
+| Tab bar | Full width, height 50 plus the bottom safe area, solid background, hairline top border, icons 24 |
+| Feed spacing | 26 between posts; the time line sits 3 below the comments |
+| Picks tray | Square thumbnails 86, gap 6, radius 6 |
+| Profile grid | Square tiles, three across, gap 2 (4 on wide screens), no radius, edge to edge on phones |
 | Post header | Height 56, padding left 12 |
 | Action row | Height 48, icons 26 |
 | Carousel dots | Dots 6 wide with a gap of 4, sitting 10 below the photo |
