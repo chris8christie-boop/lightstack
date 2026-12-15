@@ -22,6 +22,15 @@ if (Platform.OS !== 'web') {
   });
 }
 
+/**
+ * Where a link in a sign in email returns to: this web app's own address, so a member who taps the
+ * link lands back here signed in. Native apps use the code until universal links exist (no redirect).
+ */
+export function emailRedirect(): string | undefined {
+  if (Platform.OS !== 'web' || typeof window === 'undefined') return undefined;
+  return window.location.origin + '/';
+}
+
 /** Public URL for the display and thumb sizes (bucket photos, served through the CDN). */
 export function photoUrl(path: string | null | undefined): string | undefined {
   if (!path) return undefined;

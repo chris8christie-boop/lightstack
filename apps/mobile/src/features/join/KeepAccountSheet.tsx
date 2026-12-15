@@ -12,7 +12,7 @@ import { Sheet } from '@/components/Sheet';
 import { Button, Field, HeaderButton, T } from '@/components/ui';
 import { errorMessage } from '@/lib/errors';
 import { useSession } from '@/lib/session';
-import { supabase } from '@/lib/supabase';
+import { emailRedirect, supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme';
 
 import { useSheets } from '../sheets/context';
@@ -57,7 +57,7 @@ export function KeepAccountSheet({ visible }: { visible: boolean }) {
     setErr('');
     setBusy(true);
     try {
-      const { error } = await supabase.auth.updateUser({ email: e });
+      const { error } = await supabase.auth.updateUser({ email: e }, { emailRedirectTo: emailRedirect() });
       if (error) throw error;
       setSentTo(e);
       setCode('');
@@ -68,6 +68,28 @@ export function KeepAccountSheet({ visible }: { visible: boolean }) {
       setBusy(false);
     }
   };
+
+  // The email has a code and a link. Tapping the link (maybe in another tab) adds the email on the
+  // server, so while waiting for the code, check every few seconds whether it is already done.
+  useEffect(() => {
+    if (!sentTo || !visible) return;
+    let stop = false;
+    const timer = setInterval(async () => {
+      const { data } = await supabase.auth.getUser();
+      if (stop || data.user?.email?.toLowerCase() !== sentTo) return;
+      stop = true;
+      clearInterval(timer);
+      await supabase.auth.refreshSession();
+      close(() => toast('Email added. Use it to sign in on any device.'));
+      reset();
+    }, 4000);
+    return () => {
+      stop = true;
+      clearInterval(timer);
+    };
+    // reset and close are stable for this purpose
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sentTo, visible]);
 
   const verify = async () => {
     if (busy || !sentTo) return;
@@ -96,7 +118,7 @@ export function KeepAccountSheet({ visible }: { visible: boolean }) {
     >
       <View style={{ paddingTop: 16 }}>
         <T size={15} tone="ink2" lh={21} style={{ marginBottom: 18 }}>
-          {sentTo ? 'Enter the code we sent to ' + sentTo + '.' : KEEP_LEDE}
+          {sentTo ? 'We sent an email to ' + sentTo + '. Enter the code from it, or tap the link in it.' : KEEP_LEDE}
         </T>
         {sentTo ? (
           <Field

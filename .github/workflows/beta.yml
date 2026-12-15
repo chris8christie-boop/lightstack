@@ -1,6 +1,7 @@
 # Beta helpers for staging, run by hand from the Actions tab:
 # * New invite link: makes an invite code (30 uses unless changed) and prints it
 # * Make founder: gives a member the founder role (with no handle, the only member)
+# * List accounts: who has joined and whether each has an email to sign in with
 # Uses the SUPABASE_DB_URL secret in the "staging" environment.
 name: Beta tools
 
@@ -13,6 +14,7 @@ on:
         options:
           - New invite link
           - Make founder
+          - List accounts
         default: New invite link
       handle:
         description: The member's handle, for Make founder (leave empty when there is only one member)
@@ -53,6 +55,8 @@ jobs:
         run: |
           if [ "$TASK" = "Make founder" ]; then
             node supabase/remote/beta.mjs founder "$HANDLE"
+          elif [ "$TASK" = "List accounts" ]; then
+            node supabase/remote/beta.mjs accounts
           else
             node supabase/remote/beta.mjs invite "$USES"
           fi

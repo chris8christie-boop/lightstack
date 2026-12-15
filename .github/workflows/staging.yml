@@ -68,8 +68,9 @@ jobs:
         # anonymous sign ins, confirm email, six digit codes and the code emails (supabase/remote/auth-settings.mjs)
         run: node supabase/remote/auth-settings.mjs
         env:
-          AUTH_SITE_URL: ${{ vars.STAGING_SITE_URL }}
-          AUTH_REDIRECT_URLS: ${{ vars.STAGING_REDIRECT_URLS }}
+          # the web app on Vercel, so links in emails land back in it
+          AUTH_SITE_URL: https://lightstack-mobile.vercel.app
+          AUTH_REDIRECT_URLS: https://lightstack-mobile.vercel.app/**,https://*-chris8christie-boops-projects.vercel.app/**
       - name: Age check stand in
         # SPEC 14, phase 1: the age step is stubbed on staging until the real provider (phase 3).
         # Inviting Australian photographers through it waits on a legal sign off (STATUS.md, Needs Chris).

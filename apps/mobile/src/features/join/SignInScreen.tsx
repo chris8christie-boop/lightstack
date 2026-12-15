@@ -5,7 +5,7 @@
  */
 import { isValidEmail } from '@lightstack/core';
 import { router } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View, type TextInputInstance } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -13,7 +13,8 @@ import { Icon } from '@/components/icons';
 import { Button, Field, Press, T } from '@/components/ui';
 import { Wordmark } from '@/components/wordmark';
 import { errorCode, errorMessage } from '@/lib/errors';
-import { supabase } from '@/lib/supabase';
+import { useSession } from '@/lib/session';
+import { emailRedirect, supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme';
 import { track } from '@/theme/tokens';
 
@@ -30,6 +31,7 @@ function message(e: unknown): string {
 
 export function SignInScreen() {
   const { c } = useTheme();
+  const { refresh } = useSession();
   const insets = useSafeAreaInsets();
   const [email, setEmail] = useState('');
   const [sentTo, setSentTo] = useState<string | null>(null);
@@ -45,7 +47,7 @@ export function SignInScreen() {
     setErr('');
     setBusy(true);
     try {
-      const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: false } });
+      const { error } = await supabase.auth.signInWithOtp({ email: e, options: { shouldCreateUser: false, emailRedirectTo: emailRedirect() } });
       if (error) throw error;
       setSentTo(e);
       setCode('');
@@ -56,6 +58,18 @@ export function SignInScreen() {
       setBusy(false);
     }
   };
+
+  // Tapping the link in the email signs in (often in another tab), so while waiting for the code,
+  // look for that session every few seconds; the session change then takes the member to the feed.
+  useEffect(() => {
+    if (!sentTo) return;
+    const timer = setInterval(() => {
+      void supabase.auth.getSession().then(({ data }) => {
+        if (data.session && !data.session.user.is_anonymous) void refresh();
+      });
+    }, 3000);
+    return () => clearInterval(timer);
+  }, [sentTo, refresh]);
 
   const verify = async () => {
     if (busy || !sentTo) return;
@@ -89,7 +103,9 @@ export function SignInScreen() {
           Sign in
         </T>
         <T size={15} tone="ink2" align="center" style={{ maxWidth: 320, marginBottom: 28 }}>
-          {sentTo ? 'Enter the code we sent to ' + sentTo + '.' : 'Enter the email on your account and we’ll send you a code. New here? Open the invite link you were sent.'}
+          {sentTo
+            ? 'We sent an email to ' + sentTo + '. Enter the code from it, or tap the link in it.'
+            : 'Enter the email on your account and we’ll send you a code. New here? Open the invite link you were sent.'}
         </T>
         <View style={{ width: '100%' }}>
           {sentTo ? (
