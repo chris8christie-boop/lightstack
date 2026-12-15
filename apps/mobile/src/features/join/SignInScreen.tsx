@@ -17,7 +17,7 @@ import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme';
 import { track } from '@/theme/tokens';
 
-const NO_ACCOUNT = 'No account uses that email. Join with your invite link, then add your email to keep your account.';
+const NO_ACCOUNT = 'There’s no account with that email. Join with your invite link first.';
 const BAD_CODE = 'That code is wrong or has expired. Check the latest email or send a new code.';
 
 function message(e: unknown): string {
@@ -89,7 +89,7 @@ export function SignInScreen() {
           Sign in
         </T>
         <T size={15} tone="ink2" align="center" style={{ maxWidth: 320, marginBottom: 28 }}>
-          {sentTo ? 'Enter the code we sent to ' + sentTo + '.' : 'Use the email you added to your account. We send you a code.'}
+          {sentTo ? 'Enter the code we sent to ' + sentTo + '.' : 'Enter the email on your account and we’ll send you a code. New here? Open the invite link you were sent.'}
         </T>
         <View style={{ width: '100%' }}>
           {sentTo ? (

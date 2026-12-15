@@ -30,7 +30,7 @@ const AGE_MESSAGES: Record<string, string> = {
   not_allowed: 'You can’t join Lightstack.',
 };
 
-const NO_INVITE = 'Joining needs an invite. Open the invite link you were sent.';
+const NO_INVITE = 'You need an invite to join. Open the invite link you were sent.';
 
 /** The country signals the device can give: the device region and the phone locale. */
 function signals() {

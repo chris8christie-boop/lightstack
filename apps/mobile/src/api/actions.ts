@@ -152,7 +152,7 @@ export function usePostActions() {
       if (!mine && !isStaff) return;
       const ok = await confirm({
         title: 'Delete post?',
-        body: mine ? 'It comes off your profile and the feed.' : 'As staff you can delete any post. The photographer is not told.',
+        body: mine ? 'It will be removed from your profile and the feed.' : 'As staff, you can delete any post. The photographer won’t be told.',
         yes: 'Delete',
       });
       if (!ok) return;
@@ -199,14 +199,14 @@ export function usePostActions() {
     [qc, uid, isStaff, confirm, toast],
   );
 
-  /** Block someone: neither of you sees the other, and follows between you end. */
+  /** Block someone: neither of you sees the other, and you both stop following each other. */
   const block = useCallback(
     async (person: { id: string; name: string }, after?: () => void) => {
       if (!uid || person.id === uid) return;
       const name = person.name || 'this member';
       const ok = await confirm({
         title: 'Block ' + name + '?',
-        body: 'You won’t see each other’s posts, comments or profiles, and follows between you end. They are not told.',
+        body: 'You won’t see each other’s posts, comments or profiles, and you’ll both stop following each other. They won’t be told.',
         yes: 'Block',
       });
       if (!ok) return;
@@ -236,7 +236,7 @@ export function usePostActions() {
         toast(errorMessage(error));
         return false;
       }
-      toast('Thanks. Staff will review this.');
+      toast('Thanks. We’ll look into it.');
       return true;
     },
     [uid, toast],

@@ -61,7 +61,7 @@ export function SettingsScreen() {
     };
     const body = email
       ? 'Sign in again with ' + email + '.'
-      : 'This account has no way to sign in yet, so you can’t get back to it after signing out. Add an email first.';
+      : 'This account has no email yet, so you won’t be able to get back into it after signing out. Add an email first.';
     if (await confirm({ title: 'Sign out?', body, yes: 'Sign out' })) await go();
   };
 

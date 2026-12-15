@@ -206,7 +206,7 @@ export function ComposeScreen() {
       goBack();
       router.navigate('/');
       showFeedTop();
-      toast(status === 'screening' ? 'Posted. It appears once the automatic check finishes.' : 'Posted');
+      toast(status === 'screening' ? 'Posted. It will show once the automatic check finishes.' : 'Posted');
       if (isAnonymous && !email) void offerAfterPost();
     } catch (e) {
       setProgress(null);

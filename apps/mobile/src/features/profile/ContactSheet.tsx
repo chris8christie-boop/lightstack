@@ -33,7 +33,7 @@ export function ContactSheet({ person }: { person: ContactPerson | null }) {
       await Clipboard.setStringAsync(mail);
       toast('Email copied');
     } catch {
-      toast('Copy is not available here. Select the address instead.');
+      toast('Couldn’t copy here. Select the address and copy it yourself.');
     }
   };
 

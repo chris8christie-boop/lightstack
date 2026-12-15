@@ -61,7 +61,7 @@ function ReportBody({ target, name }: { target: ReportTarget; name: string }) {
         {'Why are you reporting this ' + WHAT[target.type] + '?'}
       </T>
       <T size={13} tone="ink2" style={{ marginBottom: 10 }}>
-        {(name || 'The member') + ' is not told who reported it.'}
+        {(name || 'They') + ' won’t be told who reported it.'}
       </T>
       <View accessibilityRole="radiogroup" accessibilityLabel="Reason">
         {REASONS.map(r => {

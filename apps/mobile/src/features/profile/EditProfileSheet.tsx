@@ -69,7 +69,7 @@ function EditProfile() {
     } else if (genres.length < 3) {
       setGenres([...genres, g]);
       setErr('');
-    } else setErr('Pick up to three. Tap one to remove it first.');
+    } else setErr('Pick up to three. Remove one to choose another.');
   };
 
   const done = async () => {

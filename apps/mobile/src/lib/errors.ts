@@ -27,7 +27,7 @@ const MESSAGES: Record<string, string> = {
   age_check_needed: 'Confirm your age to join.',
   not_allowed: 'You can’t do that.',
   not_found: 'This post is no longer available.',
-  photos_incomplete: 'Some photos did not upload. Try again.',
+  photos_incomplete: 'Some photos didn’t upload. Try again.',
   too_large: 'That file is too large to upload.',
 };
 

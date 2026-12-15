@@ -24,7 +24,7 @@ export const KEEP_LEDE = 'Add a way to sign in, so a new phone doesn’t mean a 
 function message(e: unknown): string {
   const x = e as { message?: string; code?: string } | null;
   if (x?.code === 'email_exists' || /already (been )?registered|already exists/i.test(x?.message ?? '')) {
-    return 'Another account uses that email. Use a different one.';
+    return 'That email is already on another account. Use a different one.';
   }
   if (x?.code === 'otp_expired' || /expired|invalid/i.test(x?.message ?? '')) {
     return 'That code is wrong or has expired. Check the latest email or send a new code.';
