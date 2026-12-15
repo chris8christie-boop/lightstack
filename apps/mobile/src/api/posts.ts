@@ -194,8 +194,10 @@ export type Tile = {
   w: number;
   h: number;
   created_at: string;
+  /** any photo matched to its RAW file: the small RAW mark on grid tiles */
+  verified: boolean;
 };
-export const TILE_SELECT = 'id, caption, photo_count, status, created_at, photos(position, thumb_path, display_path, width, height, blurhash)';
+export const TILE_SELECT = 'id, caption, photo_count, status, created_at, photos(position, thumb_path, display_path, width, height, blurhash, verification)';
 
 type RawTile = {
   id: string;
@@ -203,7 +205,7 @@ type RawTile = {
   photo_count: number;
   status: string;
   created_at: string;
-  photos: { position: number; thumb_path: string | null; display_path: string; width: number; height: number; blurhash: string | null }[] | null;
+  photos: { position: number; thumb_path: string | null; display_path: string; width: number; height: number; blurhash: string | null; verification?: string }[] | null;
 };
 
 export function toTile(r: RawTile): Tile {
@@ -219,5 +221,6 @@ export function toTile(r: RawTile): Tile {
     w: first?.width ?? 1,
     h: first?.height ?? 1,
     blurhash: first?.blurhash ?? null,
+    verified: (r.photos ?? []).some(f => f.verification === 'raw'),
   };
 }

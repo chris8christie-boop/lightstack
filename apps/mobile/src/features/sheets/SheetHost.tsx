@@ -10,6 +10,7 @@ import { KeepAccountSheet } from '../join/KeepAccountSheet';
 import { EditInfoSheet } from '../post/EditInfoSheet';
 import { PostMenu } from '../post/PostMenu';
 import { ReportSheet } from '../post/ReportSheet';
+import { ContactSheet } from '../profile/ContactSheet';
 import { EditProfileSheet } from '../profile/EditProfileSheet';
 
 import { SheetsContext, type SheetRequest, type Sheets } from './context';
@@ -61,6 +62,7 @@ export function SheetHost({ children }: { children: ReactNode }) {
       <EditInfoSheet postId={current?.kind === 'edit' ? current.postId : null} />
       <ReportSheet req={current?.kind === 'report' ? current : null} />
       <EditProfileSheet visible={current?.kind === 'profile'} />
+      <ContactSheet person={current?.kind === 'contact' ? current.person : null} />
       <KeepAccountSheet visible={current?.kind === 'keep'} />
     </SheetsContext.Provider>
   );

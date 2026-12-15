@@ -19,6 +19,7 @@ const REASONS: { key: ReportReason; label: string }[] = [
   { key: 'harassment', label: 'Harassment' },
   { key: 'not_their_work', label: 'Not their own work' },
   { key: 'ai_generated', label: 'Fully AI generated' },
+  { key: 'unlabelled_ai', label: 'Unlabelled AI edit' },
   { key: 'illegal', label: 'Illegal content' },
   { key: 'underage', label: 'Under 16' },
   { key: 'other', label: 'Something else' },

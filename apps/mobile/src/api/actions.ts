@@ -39,7 +39,7 @@ function refreshLists(qc: QueryClient) {
   void qc.invalidateQueries({ queryKey: ['monographs'] });
 }
 
-export type ReportReason = 'spam' | 'nudity' | 'harassment' | 'not_their_work' | 'ai_generated' | 'illegal' | 'underage' | 'other';
+export type ReportReason = 'spam' | 'nudity' | 'harassment' | 'not_their_work' | 'ai_generated' | 'unlabelled_ai' | 'illegal' | 'underage' | 'other';
 
 export function usePostActions() {
   const qc = useQueryClient();

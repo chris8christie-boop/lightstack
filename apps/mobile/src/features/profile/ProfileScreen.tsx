@@ -21,17 +21,20 @@ import type { Tile } from '@/api/posts';
 import { Avatar } from '@/components/Avatar';
 import { Screen, TopBar, useBottomSpace } from '@/components/chrome';
 import { useFeedback } from '@/components/feedback';
-import { Icon, MultiIcon } from '@/components/icons';
+import { Icon, MultiIcon, Seal } from '@/components/icons';
 import { Banner, Button, Empty, Get, IconButton, Pill, Press, Spinner, T, Tag } from '@/components/ui';
 import { env } from '@/lib/env';
 import { errorMessage } from '@/lib/errors';
 import { goBack, openMonograph, openPost } from '@/lib/nav';
 import { useMe } from '@/lib/session';
 import { photoUrl } from '@/lib/supabase';
+import { shadow } from '@/theme/shadow';
 import { useLayout, useTheme } from '@/theme/theme';
 import { size, track } from '@/theme/tokens';
 
 import { useSheets } from '../sheets/context';
+
+import { contactInfo, shortWeb } from './ContactSheet';
 
 type PTab = 'work' | 'saved';
 const WRAP = 975;
@@ -42,7 +45,6 @@ export function profileLink(handle: string): string {
   return Linking.createURL(`/u/${handle}`);
 }
 
-const shortWeb = (url: string) => url.replace(/^https:\/\/(www\.)?/i, '').replace(/\/$/, '');
 
 export function ProfileScreen({ handle, showBack }: { handle: string; showBack?: boolean }) {
   const { c } = useTheme();
@@ -195,7 +197,7 @@ export function ProfileScreen({ handle, showBack }: { handle: string; showBack?:
         renderItem={({ item, index }) => (
           <View style={{ flexDirection: 'row', gap, marginLeft: gridX, marginTop: index ? gap : 0 }}>
             {item.map(t => (
-              <GridTile key={t.id} tile={t} width={tileW} radius={medium ? 4 : 0} name={person.name} onOpen={() => openPost(t.id, 0, ids)} />
+              <GridTile key={t.id} tile={t} width={tileW} radius={0} name={person.name} onOpen={() => openPost(t.id, 0, ids)} />
             ))}
           </View>
         )}
@@ -258,19 +260,10 @@ function Header({
   const act = usePostActions();
   const { toast } = useFeedback();
   const sub = [m.location.slice(0, 60), (m.genres ?? []).join(', ')].filter(Boolean).join(' · ');
-  const web = /^https:\/\/[^\s"'<>]+$/i.test(m.website) ? m.website : '';
-  const contact = m.contact_email.slice(0, 100);
+  const person = { name: m.name, website: m.website, commissions: m.commissions, contact_email: m.contact_email };
+  const { web, mail } = contactInfo(person);
   const nudge = mine && !m.location && !(m.genres ?? []).length && !m.bio;
   const avSize = medium ? 150 : 86;
-
-  const copyEmail = async () => {
-    try {
-      await Clipboard.setStringAsync(contact);
-      toast('Email copied');
-    } catch {
-      toast('Copy is not available here. Select the address instead.');
-    }
-  };
 
   const share = async () => {
     const link = profileLink(m.handle);
@@ -341,14 +334,6 @@ function Header({
       {m.commissions ? (
         <View style={[styles.comm, medium && { paddingHorizontal: 20 }]}>
           <Tag label="Open to commissions" />
-          {contact ? (
-            <>
-              <T size={14} weight="600" selectable>
-                {contact}
-              </T>
-              <Button label="Copy email" size="sm" onPress={() => void copyEmail()} />
-            </>
-          ) : null}
         </View>
       ) : null}
 
@@ -360,13 +345,16 @@ function Header({
             {wide ? <IconButton icon="gear" label="Settings" onPress={() => router.push('/settings')} /> : null}
           </>
         ) : (
-          <Get
-            on={following}
-            onLabel="Following"
-            offLabel="Follow"
-            onPress={() => void act.follow({ id: m.id, name: m.name })}
-            style={[styles.igbBtn, { height: 34 }]}
-          />
+          <>
+            <Get
+              on={following}
+              onLabel="Following"
+              offLabel="Follow"
+              onPress={() => void act.follow({ id: m.id, name: m.name })}
+              style={[styles.igbBtn, { height: 34 }]}
+            />
+            {web || mail ? <Button label="Contact" onPress={() => sheets.open({ kind: 'contact', person })} style={styles.igbBtn} /> : null}
+          </>
         )}
       </View>
 
@@ -396,9 +384,9 @@ function GridTile({ tile, width, radius, name, onOpen }: { tile: Tile; width: nu
   const status = tile.status === 'held' ? 'Under review' : tile.status === 'screening' ? 'Checking' : '';
   return (
     <Press
-      label={alt + (n > 1 ? ', ' + n + ' photos' : '') + (status ? ', ' + status : '')}
+      label={alt + (n > 1 ? ', ' + n + ' photos' : '') + (tile.verified ? ', verified with RAW' : '') + (status ? ', ' + status : '')}
       onPress={onOpen}
-      style={{ width, height: (width * 4) / 3, borderRadius: radius, overflow: 'hidden', backgroundColor: c.fill2 }}
+      style={{ width, height: width, borderRadius: radius, overflow: 'hidden', backgroundColor: c.fill2 }}
       hoverStyle={{ opacity: 0.9 }}
     >
       <Image
@@ -413,6 +401,11 @@ function GridTile({ tile, width, radius, name, onOpen }: { tile: Tile; width: nu
       {n > 1 ? (
         <View style={styles.multi} pointerEvents="none">
           <MultiIcon size={20} />
+        </View>
+      ) : null}
+      {tile.verified ? (
+        <View style={[styles.vmk, shadow({ y: 1, blur: 4, color: 'rgba(0,0,0,0.5)' })]} pointerEvents="none">
+          <Seal size={18} />
         </View>
       ) : null}
       {status ? (
@@ -444,5 +437,6 @@ const styles = StyleSheet.create({
   ptab: { flex: 1, height: 46, alignItems: 'center', justifyContent: 'center' },
   ptabLine: { position: 'absolute', left: '20%', right: '20%', bottom: 0, height: 1.5 },
   multi: { position: 'absolute', top: 8, right: 8 },
+  vmk: { position: 'absolute', left: 7, bottom: 7, width: 18, height: 18, borderRadius: 9 },
   status: { position: 'absolute', left: 6, bottom: 6, paddingHorizontal: 6, paddingVertical: 2, borderRadius: 6, backgroundColor: 'rgba(0,0,0,0.55)' },
 });
