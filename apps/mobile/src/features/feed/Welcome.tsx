@@ -11,8 +11,8 @@ import { useSession } from '@/lib/session';
 
 /** The welcome lines (the prototype's featsHTML). Verified with RAW is left out at Chris's request (15 December). */
 export const FEATURES = [
-  { icon: 'cam', title: 'Photographs only', body: 'No video, reels or stories. Up to 10 photos per post, shown uncropped.' },
-  { icon: 'spark', title: 'AI is labelled', body: 'AI edits are fine and get a label. Generated images are not allowed.' },
+  { icon: 'cam', title: 'Photos only', body: 'No videos or stories. Up to 10 photos a post, never cropped.' },
+  { icon: 'spark', title: 'AI is labelled', body: 'Photos edited with AI get a label. Images made by AI aren’t allowed.' },
   { icon: 'people', title: 'Your feed, your choice', body: 'Following, Friends or Everyone. You decide what you see.' },
 ] as const;
 

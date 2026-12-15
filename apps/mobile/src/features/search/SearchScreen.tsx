@@ -193,7 +193,7 @@ function PostsTab({ q, filter, setFilter }: { q: string; filter: string; setFilt
       <Empty
         icon="photo"
         title="No posts"
-        body={query.trim() || filter ? 'Try another search or filter.' : 'Posts from members appear here.'}
+        body={query.trim() || filter ? 'Try another search or filter.' : 'Posts will show up here.'}
       />
     );
 
@@ -310,7 +310,7 @@ function PeopleTab({ q }: { q: string }) {
       <Empty
         icon="people"
         title={filtering ? 'No one matches' : 'No photographers yet'}
-        body={filtering ? 'Try a different search.' : 'Photographers appear here once they join.'}
+        body={filtering ? 'Try a different search.' : 'Photographers will show up here once they join.'}
       />
     );
 
@@ -466,7 +466,7 @@ function MonographsTab({ q }: { q: string }) {
       <Empty
         icon="book"
         title="No monographs yet"
-        body="Add three or more photos to the same series and they become a monograph, presented as a story."
+        body="Put 3 or more photos in the same series and they become a monograph, a photo story people can read."
       >
         <Button label="New post" kind="pri" onPress={() => router.push('/compose')} />
       </Empty>

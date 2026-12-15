@@ -147,7 +147,7 @@ Legal sign offs (nothing was guessed):
   * send the app's onboard call through Vercel, which adds the visitor's country
   * rely on the device signals and the age check provider
 * **The private beta in Australia.** SPEC asks for the age step to be stubbed on staging, and it is (so Chris can join from Australia to test). With it, an Australian who confirms they are 16 or older can join. May invited Australian photographers join the beta that way, or must they wait for the real age check? Until a lawyer answers, invite links should go only to photographers outside Australia.
-* **The Australian refusal message.** Without the stub, an Australian sees: "Joining from Australia needs an age check, which is not ready yet." Is that wording acceptable?
+* **The Australian refusal message.** Without the stub, an Australian sees: "People in Australia need an age check to join, and it isn’t ready yet." Is that wording acceptable?
 * **RAW wording, for phase 2.** The prototype says "The RAW file was never uploaded". SPEC 7 uploads the RAW for the server check, then deletes it. The wording must match what happens.
 
 ## Choices made
@@ -158,6 +158,7 @@ These are places where the spec and the prototype differ, or the prototype has n
 * **The join screen's "Not now"** became "Sign in", so a member on a new phone can get back to their account.
 * **Settings** opens from a gear on your own profile.
 * **Sign in and Keep your account** use six digit email codes instead of magic links. Codes work the same inside the app and on the web.
+* **Plain English.** At Chris's request (15 December), every line in the app reads simply, for a Year 10 student. Wordy prototype strings were rewritten, and the rule is in CLAUDE.md.
 * **Your feed** lives in Settings, as SPEC 5.13 says. The prototype puts the same field in Edit profile; where they differ, the SPEC wins. "Change" on the genre line opens Settings.
 * **The top bar** has the prototype's frosted colour. Content scrolls below it rather than under it, so the blur itself doesn't show.
 

@@ -162,7 +162,7 @@ describe('RAW pairs from the fixtures README', () => {
       const cand = rawCandidates({ dto: String(raw.t.dto || ''), model: String(raw.t.model || '') }, [{ dto: photo.meta.dto, model: photo.meta.model, verified: false }]);
       if (expected.kind === 'mismatch') {
         expect(cand).toEqual([]);
-        expect(rawMessages.noCandidate(rawName)).toBe(rawName + ' does not match the capture time and camera of any photo in this post.');
+        expect(rawMessages.noCandidate(rawName)).toBe(rawName + ' wasn’t taken with the same camera at the same time as any photo in this post.');
         measured.push(rawName + ' ' + photoName + ': capture time and camera do not match');
         return;
       }
@@ -175,8 +175,8 @@ describe('RAW pairs from the fixtures README', () => {
       const line = score >= RAW_PASS ? rawMessages.verified(rawName, 1, f.x.cam ?? '', f.x.d ?? '', score) : rawMessages.tooLow(rawName, score);
       expect(line).toMatch(
         score >= RAW_PASS
-          ? /^raw\w*\.cr2 verified photo 1, Canon EOS 6D, \d{1,2} [A-Z][a-z]{2} \d{4}, match 0\.\d\d\.$/
-          : /^raw\w*\.cr2 does not line up with any photo here \(best match 0\.\d\d, 0\.65 needed\)\. Heavy crops and composites fail this check\.$/,
+          ? /^raw\w*\.cr2 matches photo 1 \(Canon EOS 6D, \d{1,2} [A-Z][a-z]{2} \d{4}, 0\.\d\d match\)\.$/
+          : /^raw\w*\.cr2 doesn’t match any photo here closely enough \(best 0\.\d\d, needs 0\.65\)\. Big crops and photos made from several shots don’t pass\.$/,
       );
     });
   }

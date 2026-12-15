@@ -435,16 +435,16 @@ function Info({ post: p, photo: f, index: i }: { post: FeedPost; photo: FeedPhot
 
   const checks: { kind: 'ok' | 'no' | 'ai'; text: string }[] = [];
   if (isRawVerified(f)) checks.push({ kind: 'ok', text: 'Matched to its RAW file, ' + (f.raw_score ?? 0).toFixed(2) });
-  if (hasCredentials(f)) checks.push({ kind: 'ok', text: 'Content Credentials in the file' });
-  checks.push(f.camera?.cam ? { kind: 'ok', text: 'Camera data in the file' } : { kind: 'no', text: 'No camera data in the file' });
+  if (hasCredentials(f)) checks.push({ kind: 'ok', text: 'Shows where it came from (Content Credentials)' });
+  checks.push(f.camera?.cam ? { kind: 'ok', text: 'Has camera details' } : { kind: 'no', text: 'No camera details' });
   const cap = CAPTURE_TYPES[p.capture_type];
   if (cap) checks.push({ kind: 'ok', text: 'Capture type: ' + cap });
   checks.push(
     p.ai_label === 'file'
-      ? { kind: 'ai', text: 'AI edit markers in the files' + (p.ai_reason ? ' (' + p.ai_reason + ')' : '') }
+      ? { kind: 'ai', text: 'Signs of AI editing' + (p.ai_reason ? ' (' + p.ai_reason + ')' : '') }
       : p.ai_label === 'self'
-        ? { kind: 'ai', text: 'AI edited, declared by the photographer' }
-        : { kind: 'ok', text: 'No AI markers, and none declared' },
+        ? { kind: 'ai', text: 'The photographer says they used AI' }
+        : { kind: 'ok', text: 'No signs of AI' },
   );
 
   const rows: { k: string; v: ReactNode }[] = [];
@@ -554,7 +554,7 @@ function Info({ post: p, photo: f, index: i }: { post: FeedPost; photo: FeedPhot
               Verified with RAW
             </T>
             <T size={13} tone="ink2" lh={18} style={{ marginTop: 2 }}>
-              {'The photographer matched this photo to its original RAW file on their device. The camera data agreed and the image matched at ' +
+              {'The photographer matched this photo to its original RAW file on their own device. The camera details agreed, and the image matched (' +
                 (f.raw_score ?? 0).toFixed(2) +
                 '. The RAW file was never uploaded.'}
             </T>

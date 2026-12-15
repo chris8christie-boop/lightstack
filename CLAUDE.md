@@ -18,6 +18,7 @@ Lightstack is photo sharing for serious photographers: iPhone, Android and web f
 3. **Anything a member could fake is decided on the server:** post times, the spam guard, counts, verification results, roles, age status and AI labels found in files. The device can give instant feedback, but the server decides.
 4. **Originals never get stored.** They go to `incoming` only for checks and are deleted straight after.
 5. **Copy:** plain words, sentence case, no dashes of any kind (no em dash, en dash or hyphen used as punctuation), and no exclamation marks in system messages. Reuse the prototype's strings.
+   * **Simple enough for a Year 10 student** (Chris, 15 December 2026): short sentences, everyday words, talk to the member as "you", and say what happens rather than using technical terms. Where a prototype string is wordy or technical, rewrite it simply.
 6. **Match the prototype.** Before calling a screen done, compare it side by side with `design/screens` on a real phone size and in dark mode. Where SPEC section 5 and the screenshots differ, the SPEC wins.
 7. **Accessibility:** every control has a label (take the prototype's aria labels), and touch targets are at least 44 pt.
 8. **Legal:** never guess on the Australian age rules, privacy or store policies. Flag the question for Chris.

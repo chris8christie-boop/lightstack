@@ -4,8 +4,8 @@ import { normalizeHttpsUrl } from './url';
 
 export const profileMessages = {
   noName: 'Add your name.',
-  website: 'That website address does not look right.',
-  email: 'That email address does not look right.',
+  website: 'That website address doesn’t look right.',
+  email: 'That email address doesn’t look right.',
 } as const;
 
 /* the profiles.handle check: 3 to 30 lowercase letters, numbers, full stops and underscores */

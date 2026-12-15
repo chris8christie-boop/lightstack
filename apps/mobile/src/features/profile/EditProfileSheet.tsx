@@ -23,7 +23,7 @@ import { fontFamily } from '@/theme/tokens';
 
 import { useSheets } from '../sheets/context';
 
-export const HANDLE_RULE = 'Use 3 to 30 lowercase letters, numbers, full stops or underscores.';
+export const HANDLE_RULE = 'Use 3 to 30 small letters, numbers, full stops or underscores.';
 export const HANDLE_TAKEN = 'That handle is taken. Try another.';
 
 export function EditProfileSheet({ visible }: { visible: boolean }) {

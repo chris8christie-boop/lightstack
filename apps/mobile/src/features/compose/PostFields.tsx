@@ -20,7 +20,7 @@ export type PostInfo = {
   ai: boolean;
 };
 
-export const AI_HINT = 'Turn on if you used generative fill, sky replacement or AI retouching.';
+export const AI_HINT = 'Turn this on if you used AI to change the photo, like swapping the sky.';
 
 export function PostFields({
   value,

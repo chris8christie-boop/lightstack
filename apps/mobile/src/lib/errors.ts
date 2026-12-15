@@ -19,12 +19,12 @@ export function errorCode(e: unknown): string {
 
 const MESSAGES: Record<string, string> = {
   post_limit: postMessages.postLimit,
-  slow_down: 'Too many actions at once. Wait a moment and try again.',
-  rate_limited: 'Too many actions at once. Wait a moment and try again.',
-  offline: 'Lightstack is offline right now.',
+  slow_down: 'Slow down a little. Try again in a moment.',
+  rate_limited: 'Slow down a little. Try again in a moment.',
+  offline: 'Lightstack can’t connect right now. Check your internet.',
   handle_taken: 'That handle is taken. Try another.',
-  invite_invalid: 'This invite link has expired or has been used. Ask for a new one.',
-  age_check_needed: 'Confirm your age to join.',
+  invite_invalid: 'This invite link has run out. Ask for a new one.',
+  age_check_needed: 'You need to be 16 or older to join.',
   not_allowed: 'You can’t do that.',
   not_found: 'This post is no longer available.',
   photos_incomplete: 'Some photos didn’t upload. Try again.',

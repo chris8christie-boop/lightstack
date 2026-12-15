@@ -65,7 +65,7 @@ describe('waitLabel', () => {
   });
 
   test('the spam guard message', () => {
-    expect(postMessages.postLimit).toBe('That is 20 posts in 24 hours, the most Lightstack allows. Try again later.');
+    expect(postMessages.postLimit).toBe('You’ve posted 20 times in the last 24 hours. That’s the limit, so try again later.');
   });
 });
 
@@ -78,11 +78,11 @@ describe('plural and counts', () => {
 
   test('composer messages', () => {
     expect(postMessages.count(1, 0)).toBe('1 photo');
-    expect(postMessages.count(3, 1)).toBe('3 photos, swipe to see all · 1 verified with RAW');
+    expect(postMessages.count(3, 1)).toBe('3 photos, swipe to see them all · 1 verified with RAW');
     expect(postMessages.count(0, 0)).toBe('');
-    expect(postMessages.tooMany(12, 10)).toBe('Up to 10 photos per post, so 2 photos were left out.');
-    expect(postMessages.tooMany(11, 10)).toBe('Up to 10 photos per post, so 1 photo was left out.');
-    expect(postMessages.tooMany(3, 0)).toBe('This post already has 10 photos.');
-    expect(postMessages.preparing(2, 5)).toBe('Preparing photo 2 of 5');
+    expect(postMessages.tooMany(12, 10)).toBe('You can add up to 10 photos, so 2 photos were left out.');
+    expect(postMessages.tooMany(11, 10)).toBe('You can add up to 10 photos, so 1 photo was left out.');
+    expect(postMessages.tooMany(3, 0)).toBe('This post already has 10 photos, the most you can add.');
+    expect(postMessages.preparing(2, 5)).toBe('Getting photo 2 of 5 ready');
   });
 });

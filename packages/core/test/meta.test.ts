@@ -61,11 +61,11 @@ describe('single files from the fixtures README', () => {
   });
 
   test('the exact messages', () => {
-    expect(generatedRefusal('a.jpg')).toBe('a.jpg is marked as fully AI generated, so it was left out. AI edits on your own photos are fine and get a label.');
-    expect(tooSmallRefusal('small.jpg')).toBe('small.jpg is too small. Use at least 1080 pixels on the long edge.');
-    expect(unreadableRefusal('fake.heic', true)).toBe('HEIC photos open in Safari only. Export fake.heic as a high quality JPEG.');
-    expect(unreadableRefusal('odd.jpg', false)).toBe('odd.jpg could not be read here. Export it as a JPEG.');
-    expect(generatedRefusal('')).toMatch(/^This file is marked/);
+    expect(generatedRefusal('a.jpg')).toBe('a.jpg was made by AI, so we left it out. Your own photos edited with AI are fine. They get a label.');
+    expect(tooSmallRefusal('small.jpg')).toBe('small.jpg is too small. Its longest side needs at least 1080 pixels.');
+    expect(unreadableRefusal('fake.heic', true)).toBe('HEIC photos only open in Safari. Save fake.heic as a JPEG and try again.');
+    expect(unreadableRefusal('odd.jpg', false)).toBe('odd.jpg couldn’t be opened. Save it as a JPEG and try again.');
+    expect(generatedRefusal('')).toMatch(/^This file was made by AI/);
   });
 
   test('full camera data of photo1_export.jpg', () => {
@@ -142,13 +142,13 @@ describe('single files from the fixtures README', () => {
 
 describe('fileRefusal', () => {
   test.each([
-    [{ name: 'clip.mov', type: 'video/quicktime', size: 1 }, 'clip.mov is a video. Lightstack takes photos only.'],
+    [{ name: 'clip.mov', type: 'video/quicktime', size: 1 }, 'clip.mov is a video. Lightstack is for photos only.'],
     [{ name: 'loop.gif', type: 'image/gif', size: 1 }, 'loop.gif is a GIF. Choose a photo.'],
     [{ name: 'IMG_0001.CR2', type: '', size: 1 }, 'IMG_0001.CR2 is a RAW file. Choose your finished photos, then use Verify with RAW.'],
     [{ name: 'shot.dng', type: 'image/x-adobe-dng', size: 1 }, 'shot.dng is a RAW file. Choose your finished photos, then use Verify with RAW.'],
-    [{ name: 'notes.pdf', type: 'application/pdf', size: 1 }, 'notes.pdf is not a JPEG, PNG or WebP photo.'],
-    [{ name: 'huge.jpg', type: 'image/jpeg', size: 120e6 + 1 }, 'huge.jpg is over 120 MB. Export a smaller JPEG.'],
-    [{ name: '', type: 'video/mp4', size: 1 }, 'This file is a video. Lightstack takes photos only.'],
+    [{ name: 'notes.pdf', type: 'application/pdf', size: 1 }, 'notes.pdf isn’t a photo we can use. Use a JPEG, PNG or WebP.'],
+    [{ name: 'huge.jpg', type: 'image/jpeg', size: 120e6 + 1 }, 'huge.jpg is too big (over 120 MB). Save a smaller JPEG and try again.'],
+    [{ name: '', type: 'video/mp4', size: 1 }, 'This file is a video. Lightstack is for photos only.'],
   ])('%o', (file, message) => {
     expect(fileRefusal(file)).toBe(message);
   });
@@ -222,21 +222,21 @@ describe('readMeta rules', () => {
 describe('checkLine', () => {
   test('verification first, then the AI label', () => {
     const base = { raw: false, rawScore: 0, cr: false, hasCamera: false, ai: false, aiFromFile: false };
-    expect(checkLine(base)).toBe('No camera data in the file. No AI markers found.');
-    expect(checkLine({ ...base, hasCamera: true })).toBe('Camera data found in the file. No AI markers found.');
-    expect(checkLine({ ...base, hasCamera: true, cr: true })).toBe('Content Credentials found in the file. No AI markers found.');
+    expect(checkLine(base)).toBe('The file has no camera details. No signs of AI.');
+    expect(checkLine({ ...base, hasCamera: true })).toBe('The file has camera details. No signs of AI.');
+    expect(checkLine({ ...base, hasCamera: true, cr: true })).toBe('The file shows where it came from (Content Credentials). No signs of AI.');
     expect(checkLine({ ...base, raw: true, rawScore: 0.976, cr: true })).toBe(
-      'Verified against its RAW file on the photographer’s device (0.98). No AI markers found.',
+      'Checked against its original RAW file (0.98 match). No signs of AI.',
     );
-    expect(checkLine({ ...base, ai: true })).toBe('No camera data in the file. AI edits declared by the photographer.');
-    expect(checkLine({ ...base, hasCamera: true, ai: true, aiFromFile: true })).toBe('Camera data found in the file. AI edit markers found in the files.');
+    expect(checkLine({ ...base, ai: true })).toBe('The file has no camera details. The photographer says they used AI.');
+    expect(checkLine({ ...base, hasCamera: true, ai: true, aiFromFile: true })).toBe('The file has camera details. It shows signs of AI editing.');
   });
 
   test('for ai_edit.jpg', async () => {
     const r = await prepare('ai_edit.jpg');
     const m = r.meta!;
     expect(checkLine({ raw: false, rawScore: 0, cr: m.cr, hasCamera: !!m.x.cam, ai: m.edit, aiFromFile: m.edit })).toBe(
-      'Camera data found in the file. AI edit markers found in the files.',
+      'The file has camera details. It shows signs of AI editing.',
     );
   });
 });

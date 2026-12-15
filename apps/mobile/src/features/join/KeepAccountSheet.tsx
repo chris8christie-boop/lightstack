@@ -19,7 +19,7 @@ import { useSheets } from '../sheets/context';
 
 import { onKeepOffer, takeJoinOffer } from './keep';
 
-export const KEEP_LEDE = 'Add a way to sign in, so a new phone doesn’t mean a new account.';
+export const KEEP_LEDE = 'Add your email so you can get back into your account on a new phone.';
 
 function message(e: unknown): string {
   const x = e as { message?: string; code?: string } | null;
@@ -27,7 +27,7 @@ function message(e: unknown): string {
     return 'That email is already on another account. Use a different one.';
   }
   if (x?.code === 'otp_expired' || /expired|invalid/i.test(x?.message ?? '')) {
-    return 'That code is wrong or has expired. Check the latest email or send a new code.';
+    return 'That code is wrong or too old. Check your latest email, or get a new code.';
   }
   return errorMessage(e);
 }
@@ -53,7 +53,7 @@ export function KeepAccountSheet({ visible }: { visible: boolean }) {
   const send = async () => {
     if (busy) return;
     const e = email.trim().toLowerCase();
-    if (!isValidEmail(e)) return setErr('Enter a valid email address.');
+    if (!isValidEmail(e)) return setErr('That email address doesn’t look right.');
     setErr('');
     setBusy(true);
     try {

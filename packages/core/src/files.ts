@@ -16,34 +16,34 @@ export function heicLike(type: string, name: string, head?: Uint8Array | null): 
 /* the checks prepFrame makes before reading a file: video, GIF, RAW, not a photo type, or too big */
 export function fileRefusal(f: { name: string; type: string; size: number }): string | null {
   const type = String(f.type || '').toLowerCase(), name = nameOf(f.name);
-  if (type.startsWith('video/')) return name + ' is a video. Lightstack takes photos only.';
+  if (type.startsWith('video/')) return name + ' is a video. Lightstack is for photos only.';
   if (type === 'image/gif') return name + ' is a GIF. Choose a photo.';
   if (RAW_EXT.test(f.name || '')) return name + ' is a RAW file. Choose your finished photos, then use Verify with RAW.';
   if (!/^image\/(jpeg|jpg|pjpeg|png|webp|heic|heif|avif)$/.test(type) && !/\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name || '')) {
-    return name + ' is not a JPEG, PNG or WebP photo.';
+    return name + ' isn’t a photo we can use. Use a JPEG, PNG or WebP.';
   }
-  if (f.size > MAX_FILE_BYTES) return name + ' is over 120 MB. Export a smaller JPEG.';
+  if (f.size > MAX_FILE_BYTES) return name + ' is too big (over 120 MB). Save a smaller JPEG and try again.';
   return null;
 }
 
 /* readMeta found gen: the file says it was fully generated */
 export function generatedRefusal(name: string): string {
-  return nameOf(name) + ' is marked as fully AI generated, so it was left out. AI edits on your own photos are fine and get a label.';
+  return nameOf(name) + ' was made by AI, so we left it out. Your own photos edited with AI are fine. They get a label.';
 }
 
 /* the long edge is under MIN_LONG_EDGE */
 export function tooSmallRefusal(name: string): string {
-  return nameOf(name) + ' is too small. Use at least ' + MIN_LONG_EDGE + ' pixels on the long edge.';
+  return nameOf(name) + ' is too small. Its longest side needs at least ' + MIN_LONG_EDGE + ' pixels.';
 }
 
 /* the file could not be decoded; HEIC gets advice to export a JPEG */
 export function unreadableRefusal(name: string, heic: boolean): string {
-  return heic ? 'HEIC photos open in Safari only. Export ' + nameOf(name) + ' as a high quality JPEG.' : nameOf(name) + ' could not be read here. Export it as a JPEG.';
+  return heic ? 'HEIC photos only open in Safari. Save ' + nameOf(name) + ' as a JPEG and try again.' : nameOf(name) + ' couldn’t be opened. Save it as a JPEG and try again.';
 }
 
 /* resizing or encoding the three sizes failed */
 export function prepareFailedRefusal(name: string): string {
-  return 'Could not prepare ' + nameOf(name) + '. Try exporting it again as a JPEG.';
+  return 'Something went wrong with ' + nameOf(name) + '. Save it as a JPEG and try again.';
 }
 
 /* the trust line under a photo's details: verification first, then the AI label. `hasCamera` is whether
@@ -51,30 +51,30 @@ export function prepareFailedRefusal(name: string): string {
    whether it came from markers in the files rather than from the photographer */
 export function checkLine(p: { raw: boolean; rawScore: number; cr: boolean; hasCamera: boolean; ai: boolean; aiFromFile: boolean }): string {
   const a = p.raw
-    ? 'Verified against its RAW file on the photographer’s device (' + p.rawScore.toFixed(2) + ').'
+    ? 'Checked against its original RAW file (' + p.rawScore.toFixed(2) + ' match).'
     : p.cr
-      ? 'Content Credentials found in the file.'
+      ? 'The file shows where it came from (Content Credentials).'
       : p.hasCamera
-        ? 'Camera data found in the file.'
-        : 'No camera data in the file.';
-  return a + (p.ai ? (p.aiFromFile ? ' AI edit markers found in the files.' : ' AI edits declared by the photographer.') : ' No AI markers found.');
+        ? 'The file has camera details.'
+        : 'The file has no camera details.';
+  return a + (p.ai ? (p.aiFromFile ? ' It shows signs of AI editing.' : ' The photographer says they used AI.') : ' No signs of AI.');
 }
 
 /* the composer's other messages */
 export const postMessages = {
-  preparing: (k: number, total: number) => 'Preparing photo ' + k + ' of ' + total,
+  preparing: (k: number, total: number) => 'Getting photo ' + k + ' of ' + total + ' ready',
   /* more photos chosen than the post has room for */
   tooMany: (chosen: number, room: number) =>
-    room > 0 ? 'Up to ' + MAX_PHOTOS + ' photos per post, so ' + plural(chosen - room, 'photo was', 'photos were') + ' left out.' : 'This post already has ' + MAX_PHOTOS + ' photos.',
-  noneAdded: 'No photos could be added.',
-  allRemoved: 'All photos were removed. Choose photos to start again.',
-  aiFound: 'AI edits were found in one of these files, so the post will carry the AI label.',
-  aiLocked: 'AI edit markers were found in one of these files, so the post carries the AI label.',
+    room > 0 ? 'You can add up to ' + MAX_PHOTOS + ' photos, so ' + plural(chosen - room, 'photo was', 'photos were') + ' left out.' : 'This post already has ' + MAX_PHOTOS + ' photos, the most you can add.',
+  noneAdded: 'None of these photos could be added.',
+  allRemoved: 'You removed every photo. Choose some to start again.',
+  aiFound: 'One of these photos shows signs of AI editing, so the post will get an AI label.',
+  aiLocked: 'One of these photos shows signs of AI editing, so the post has an AI label.',
   /* the edit form, when the label came from the files */
-  aiStays: 'AI edit markers were found in the files, so the label stays on.',
-  aiHint: 'Turn on if you used generative fill, sky replacement or AI retouching.',
+  aiStays: 'These photos show signs of AI editing, so the label has to stay on.',
+  aiHint: 'Turn this on if you used AI to change the photo, like swapping the sky.',
   /* the spam guard: the server refuses a 21st post within 24 hours */
-  postLimit: 'That is 20 posts in 24 hours, the most Lightstack allows. Try again later.',
-  /* the count under the strip: "3 photos, swipe to see all · 1 verified with RAW" */
-  count: (n: number, verified: number) => (n ? plural(n, 'photo', 'photos') + (n > 1 ? ', swipe to see all' : '') + (verified ? ' · ' + verified + ' verified with RAW' : '') : ''),
+  postLimit: 'You’ve posted 20 times in the last 24 hours. That’s the limit, so try again later.',
+  /* the count under the strip: "3 photos, swipe to see them all · 1 verified with RAW" */
+  count: (n: number, verified: number) => (n ? plural(n, 'photo', 'photos') + (n > 1 ? ', swipe to see them all' : '') + (verified ? ' · ' + verified + ' verified with RAW' : '') : ''),
 } as const;

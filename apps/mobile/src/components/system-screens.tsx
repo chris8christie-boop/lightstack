@@ -36,7 +36,7 @@ export function ConfigMissing() {
 export function SessionError() {
   const { refresh } = useSession();
   return (
-    <Frame title="Lightstack is offline right now" body="Check your connection and try again.">
+    <Frame title="Lightstack can’t connect" body="Check your connection and try again.">
       <View style={{ gap: 8, marginTop: 8, alignSelf: 'stretch', maxWidth: 320 }}>
         <Button label="Try again" kind="pri" onPress={() => void refresh()} wide />
       </View>

@@ -24,9 +24,9 @@ import { useLayout, useTheme } from '@/theme/theme';
 
 /** What the onboard step can refuse, in plain words. */
 const AGE_MESSAGES: Record<string, string> = {
-  age_check_needed: 'Confirm your age to join.',
+  age_check_needed: 'You need to be 16 or older to join.',
   // Needs Chris: wording and what Australians see until the age check provider is in place (phase 3).
-  age_check_unavailable: 'Joining from Australia needs an age check, which is not ready yet.',
+  age_check_unavailable: 'People in Australia need an age check to join, and it isn’t ready yet.',
   not_allowed: 'You can’t join Lightstack.',
 };
 

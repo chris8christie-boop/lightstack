@@ -19,7 +19,7 @@ import { useTheme } from '@/theme/theme';
 import { track } from '@/theme/tokens';
 
 const NO_ACCOUNT = 'There’s no account with that email. Join with your invite link first.';
-const BAD_CODE = 'That code is wrong or has expired. Check the latest email or send a new code.';
+const BAD_CODE = 'That code is wrong or too old. Check your latest email, or get a new code.';
 
 function message(e: unknown): string {
   const m = (e as { message?: string; code?: string } | null)?.message ?? '';
@@ -43,7 +43,7 @@ export function SignInScreen() {
   const send = async () => {
     if (busy) return;
     const e = email.trim().toLowerCase();
-    if (!isValidEmail(e)) return setErr('Enter a valid email address.');
+    if (!isValidEmail(e)) return setErr('That email address doesn’t look right.');
     setErr('');
     setBusy(true);
     try {

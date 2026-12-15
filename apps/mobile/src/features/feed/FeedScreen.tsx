@@ -210,7 +210,7 @@ export function FeedScreen() {
     );
   else if (mode === 'friends')
     empty = (
-      <Empty icon="people" title="No Friends yet" body="Friends are photographers you follow who follow you back. Their posts appear here, newest first.">
+      <Empty icon="people" title="No Friends yet" body="Friends are people you follow who follow you back. Their posts show up here.">
         <Button label="Find photographers" kind="pri" onPress={() => router.navigate('/photographers')} />
       </Empty>
     );
@@ -219,7 +219,7 @@ export function FeedScreen() {
       <Empty
         icon="people"
         title={(following.data ?? []).length ? 'No new posts' : 'Follow photographers'}
-        body="When you follow photographers, their posts appear here."
+        body="Follow photographers and their posts will show up here."
       >
         <Button label="Find photographers" kind="pri" onPress={() => router.navigate('/photographers')} />
         <Button label="See everyone" onPress={() => pick('everyone')} />
@@ -227,7 +227,7 @@ export function FeedScreen() {
     );
   else if (genres.length)
     empty = (
-      <Empty icon="cam" title="Nothing in your genres yet" body="No posts match the genres you chose. Add more, or show everything.">
+      <Empty icon="cam" title="Nothing in your genres yet" body="Nothing here matches the genres you picked. Pick more, or show everything.">
         <Button label="Show all" kind="pri" onPress={showAll} />
       </Empty>
     );

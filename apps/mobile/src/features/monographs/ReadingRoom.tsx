@@ -189,7 +189,7 @@ export function ReadingRoom({ authorId, seriesKey }: { authorId: string; seriesK
                 onChangeText={setDraft}
                 multiline
                 maxLength={FOREWORD_MAX}
-                placeholder="What the series is about, and how and where it was made"
+                placeholder="What the series is about, and where and how you made it"
                 autoFocus
                 style={{ fontSize: 17, lineHeight: 25, minHeight: 180, textAlignVertical: 'top' }}
               />

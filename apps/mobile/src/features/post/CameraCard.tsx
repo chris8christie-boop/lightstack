@@ -20,7 +20,7 @@ export function postSeal(p: FeedPost): 'raw' | 'cr' | null {
   return null;
 }
 
-/** "Camera data found in the file. No AI markers found." */
+/** "The file has camera details. No signs of AI." */
 export function trustLine(p: FeedPost, f: FeedPhoto): string {
   const x = f.camera ?? {};
   return checkLine({
@@ -36,10 +36,10 @@ export function trustLine(p: FeedPost, f: FeedPhoto): string {
 /** The AI part on its own, for when the RAW callout already explains the verification. */
 export function aiLine(p: FeedPost): string {
   return p.ai_label === 'file'
-    ? 'AI edit markers found in the files.'
+    ? 'It shows signs of AI editing.'
     : p.ai_label === 'self'
-      ? 'AI edits declared by the photographer.'
-      : 'No AI markers found.';
+      ? 'The photographer says they used AI.'
+      : 'No signs of AI.';
 }
 
 /** Who signed the Content Credentials, when the server recorded it. */
@@ -60,7 +60,7 @@ export function VerifiedCallout({ photo }: { photo: FeedPhoto }) {
           <T size={13} weight="600">
             {'Verified with RAW\n'}
           </T>
-          {'Matched to its RAW file on the photographer’s device at ' + (photo.raw_score ?? 0).toFixed(2) + '. The RAW file was never uploaded.'}
+          {'Matched to its RAW file on the photographer’s own device (' + (photo.raw_score ?? 0).toFixed(2) + ' match). The RAW file was never uploaded.'}
         </T>
       </View>
     );
@@ -74,7 +74,7 @@ export function VerifiedCallout({ photo }: { photo: FeedPhoto }) {
           <T size={13} weight="600">
             {'Content Credentials\n'}
           </T>
-          {who ? 'Signed by ' + who + '.' : 'Content Credentials found in the file.'}
+          {who ? 'Signed by ' + who + '.' : 'The file shows where the photo came from.'}
         </T>
       </View>
     );

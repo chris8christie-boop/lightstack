@@ -110,7 +110,7 @@ function EditInfo({ post }: { post: FeedPost }) {
         onChange={setInfo}
         series={series}
         aiLocked={fromFile}
-        aiNote={fromFile ? 'AI edit markers were found in the files, so the label stays on.' : AI_HINT}
+        aiNote={fromFile ? 'These photos show signs of AI editing, so the label has to stay on.' : AI_HINT}
       />
     </Sheet>
   );

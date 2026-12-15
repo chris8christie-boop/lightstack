@@ -8,7 +8,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { Chip, T } from '@/components/ui';
 
 export const SEE_LABEL = 'What do you want to see?';
-export const SEE_HELP = 'Optional. Everyone shows these genres. Only you see this.';
+export const SEE_HELP = 'Optional. The Everyone tab shows these. Only you see what you pick.';
 
 export function GenreChips({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
   const toggle = (g: string) => onChange(value.includes(g) ? value.filter(x => x !== g) : [...value, g]);

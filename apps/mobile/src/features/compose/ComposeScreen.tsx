@@ -38,7 +38,7 @@ type Note = { text: string; kind: 'mutd' | 'err' | 'flag' } | null;
 type Stage = 'block' | 'work';
 
 const FINE =
-  'Sharing confirms these are your own photographs. Location and serial data are removed from the files, and your name and copyright are written into them.';
+  'By sharing, you confirm these are your own photos. We remove the location and camera serial number from the files, and add your name and copyright.';
 
 function guessType(name: string): string {
   const ext = name.toLowerCase().split('.').pop() ?? '';
@@ -206,7 +206,7 @@ export function ComposeScreen() {
       goBack();
       router.navigate('/');
       showFeedTop();
-      toast(status === 'screening' ? 'Posted. It will show once the automatic check finishes.' : 'Posted');
+      toast(status === 'screening' ? 'Posted. It will show up once we’ve checked it.' : 'Posted');
       if (isAnonymous && !email) void offerAfterPost();
     } catch (e) {
       setProgress(null);

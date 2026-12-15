@@ -134,7 +134,7 @@ export function ProfileScreen({ handle, showBack }: { handle: string; showBack?:
   else if (showSaved) empty = <Empty icon="save" title="Save" body="Save posts you want to see again. Only you can see what you save." />;
   else if (mine)
     empty = (
-      <Empty icon="cam" title="Share photos" body="Share your first post. It appears here.">
+      <Empty icon="cam" title="Share photos" body="Share your first post and it will show up here.">
         <Button label="Share your first post" kind="pri" onPress={() => router.push('/compose')} />
       </Empty>
     );
@@ -359,7 +359,7 @@ function Header({
       </View>
 
       {nudge ? (
-        <Banner text="Add where you are and what you shoot so clients can find you." style={{ marginTop: 14 }}>
+        <Banner text="Add where you’re based and what you shoot, so clients can find you." style={{ marginTop: 14 }}>
           <Button label="Add details" size="sm" onPress={() => sheets.open({ kind: 'profile' })} />
         </Banner>
       ) : null}

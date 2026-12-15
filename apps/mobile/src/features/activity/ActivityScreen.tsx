@@ -50,12 +50,12 @@ export function ActivityScreen() {
           {items.isPending ? (
             <Spinner style={{ paddingVertical: 60 }} />
           ) : items.isError ? (
-            <Empty icon="warning" title="Activity could not load" body="Check your connection and try again." />
+            <Empty icon="warning" title="Activity didn’t load" body="Check your connection and try again." />
           ) : !groups.length ? (
             <Empty
               icon="heart"
-              title="Nothing yet"
-              body="When people like or comment on your posts, follow you, or your work is added to Picks, it shows here."
+              title="No activity yet"
+              body="When someone likes or comments on your photos, or follows you, you’ll see it here. Your own likes don’t show here."
             />
           ) : (
             groups.map(g => (

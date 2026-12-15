@@ -24,18 +24,18 @@ const fileName = (name: string) => String(name || '') || 'This file';
 
 /* the RAW check's messages, as the prototype words them */
 export const rawMessages = {
-  notRaw: (name: string) => fileName(name) + ' does not look like a camera RAW file Lightstack can read.',
-  noPreview: (name: string) => fileName(name) + ' has no built in preview to compare against.',
-  previewUnreadable: (name: string) => 'The preview inside ' + fileName(name) + ' could not be read.',
-  readFailed: (name: string) => 'Could not read ' + rawName(name) + '.',
-  tooLarge: (name: string) => rawName(name) + ' is over 300 MB, too large to read here.',
+  notRaw: (name: string) => fileName(name) + ' isn’t a RAW file we can read.',
+  noPreview: (name: string) => fileName(name) + ' has no preview inside it to compare with.',
+  previewUnreadable: (name: string) => 'We couldn’t read the preview inside ' + fileName(name) + '.',
+  readFailed: (name: string) => 'We couldn’t read ' + rawName(name) + '.',
+  tooLarge: (name: string) => rawName(name) + ' is too big to read here (over 300 MB).',
   alreadyMatched: (name: string) => rawName(name) + ' is already matched to a photo.',
-  noCandidate: (name: string) => rawName(name) + ' does not match the capture time and camera of any photo in this post.',
+  noCandidate: (name: string) => rawName(name) + ' wasn’t taken with the same camera at the same time as any photo in this post.',
   tooLow: (name: string, best: number) =>
-    rawName(name) + ' does not line up with any photo here (best match ' + best.toFixed(2) + ', ' + RAW_PASS.toFixed(2) + ' needed). Heavy crops and composites fail this check.',
+    rawName(name) + ' doesn’t match any photo here closely enough (best ' + best.toFixed(2) + ', needs ' + RAW_PASS.toFixed(2) + '). Big crops and photos made from several shots don’t pass.',
   /* cam and date are the RAW's own camera data (formatExif(t).x.cam and .d), photoNumber counts from 1 */
   verified: (name: string, photoNumber: number, cam: string, date: string, score: number) =>
-    rawName(name) + ' verified photo ' + photoNumber + ', ' + [cam, date].filter(Boolean).join(', ') + ', match ' + score.toFixed(2) + '.',
-  summary: (n: number, total: number) => n + ' of ' + total + ' photos verified. RAW files were not uploaded.',
+    rawName(name) + ' matches photo ' + photoNumber + ' (' + [cam, date, score.toFixed(2) + ' match'].filter(Boolean).join(', ') + ').',
+  summary: (n: number, total: number) => n + ' of ' + total + ' photos verified. Your RAW files weren’t uploaded.',
   reading: (k: number, total: number) => 'Reading RAW ' + k + ' of ' + total + ' on this device',
 };
