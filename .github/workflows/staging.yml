@@ -1,5 +1,5 @@
-# Applies the migrations to the staging project, runs the access rule tests there and
-# deploys the Edge Functions. Run it by hand from the Actions tab.
+# Applies the migrations to the staging project, runs the access rule tests there, deploys
+# the Edge Functions and sets the auth settings. Run it by hand from the Actions tab.
 #
 # Needs three secrets in the "staging" environment:
 # * SUPABASE_DB_URL: the Session pooler connection string from the project's Connect
@@ -10,6 +10,15 @@ name: Deploy to staging
 
 on:
   workflow_dispatch:
+    inputs:
+      screening:
+        description: Automatic screening of new posts (leave it on once the phase 2 screen function exists)
+        type: choice
+        options:
+          - leave as it is
+          - 'off'
+          - 'on'
+        default: leave as it is
 
 permissions:
   contents: read
@@ -54,3 +63,15 @@ jobs:
           DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
       - name: Deploy the Edge Functions
         run: pnpm exec supabase functions deploy onboard --remote="$SUPABASE_PROJECT_REF" --yes
+      - name: Auth settings
+        # anonymous sign ins, confirm email, six digit codes and the code emails (supabase/remote/auth-settings.mjs)
+        run: node supabase/remote/auth-settings.mjs
+        env:
+          AUTH_SITE_URL: ${{ vars.STAGING_SITE_URL }}
+          AUTH_REDIRECT_URLS: ${{ vars.STAGING_REDIRECT_URLS }}
+      - name: Screening
+        if: inputs.screening == 'on' || inputs.screening == 'off'
+        run: node supabase/remote/screening.mjs "$SCREENING"
+        env:
+          SCREENING: ${{ inputs.screening }}
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
