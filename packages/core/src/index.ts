@@ -1,4 +1,4 @@
-// Shared LightStack logic. Each module is ported from design/prototype/index.html and runs in browsers,
+// Shared Lightstack logic. Each module is ported from design/prototype/index.html and runs in browsers,
 // React Native (Hermes) and Node: no DOM, canvas or Node built ins.
 
 export {

@@ -10,7 +10,7 @@ const STRINGS = new Set<keyof TiffTags>(['make', 'model', 'soft', 'dto', 'lens',
 const SZ = [0, 1, 1, 2, 4, 8, 1, 1, 2, 4, 8, 4, 8];
 
 /**
- * Reads the tags LightStack uses from a TIFF header at offset `t` of `dv`. In `raw` mode the first IFD may
+ * Reads the tags Lightstack uses from a TIFF header at offset `t` of `dv`. In `raw` mode the first IFD may
  * also hold EXIF tags, and the Olympus (ORF) and Panasonic (RW2) header variants are accepted.
  */
 export function tiffTags(dv: DataView, t: number, raw = false): TiffTags {

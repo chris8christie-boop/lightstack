@@ -4,7 +4,7 @@ import { MONTHS } from './constants';
 /* camera data kept with a photo: camera, lens, focal length, aperture, exposure, ISO and date taken */
 export type CameraData = { cam?: string; lens?: string; f?: string; a?: string; e?: string; iso?: string; d?: string };
 
-/* the TIFF and EXIF tags LightStack reads */
+/* the TIFF and EXIF tags Lightstack reads */
 export type TiffTags = {
   make?: string;
   model?: string;

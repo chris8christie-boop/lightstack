@@ -1,4 +1,4 @@
-/* LightStack tokens, as in design/tokens.md and the prototype's stylesheet. */
+/* Lightstack tokens, as in design/tokens.md and the prototype's stylesheet. */
 :root {
   color-scheme: light dark;
   --bg: light-dark(#fff, #000);
@@ -71,23 +71,9 @@ a {
   text-align: center;
 }
 
-.appicon {
-  display: grid;
-  place-items: center;
-  width: 84px;
-  height: 84px;
-  border-radius: 19px;
-  background: linear-gradient(160deg, #2c2c2e, #0b0b0c 72%);
-  color: #fff;
-  box-shadow: 0 12px 30px var(--sh), inset 0 0 0 0.5px rgb(255 255 255 / 0.16);
-}
-
-.welcome h1 {
-  font-size: 28px;
-  line-height: 1.15;
-  font-weight: 800;
-  letter-spacing: -0.025em;
-  margin: 20px 0 8px;
+.wmh {
+  margin: 2px 0 12px;
+  line-height: 0;
 }
 
 .sub {
@@ -118,10 +104,6 @@ a {
   place-items: center;
   height: 34px;
   color: var(--ink);
-}
-
-.fi.b {
-  color: var(--brand);
 }
 
 .fi svg {

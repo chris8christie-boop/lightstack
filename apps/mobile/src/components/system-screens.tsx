@@ -26,7 +26,7 @@ function Frame({ title, body, children }: { title: string; body: string; childre
 export function ConfigMissing() {
   return (
     <Frame
-      title="LightStack is not set up yet"
+      title="Lightstack is not set up yet"
       body="This build has no server settings. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_KEY to apps/mobile/.env and start it again."
     />
   );
@@ -36,7 +36,7 @@ export function ConfigMissing() {
 export function SessionError() {
   const { refresh } = useSession();
   return (
-    <Frame title="LightStack is offline right now" body="Check your connection and try again.">
+    <Frame title="Lightstack is offline right now" body="Check your connection and try again.">
       <View style={{ gap: 8, marginTop: 8, alignSelf: 'stretch', maxWidth: 320 }}>
         <Button label="Try again" kind="pri" onPress={() => void refresh()} wide />
       </View>

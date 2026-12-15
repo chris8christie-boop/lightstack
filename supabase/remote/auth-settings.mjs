@@ -32,9 +32,9 @@ const wanted = {
 // Supabase refuses template changes while a project sends through its default email provider,
 // so these wait until the project has its own SMTP sender.
 const emails = {
-  mailer_subjects_magic_link: 'Your LightStack sign in code',
+  mailer_subjects_magic_link: 'Your Lightstack sign in code',
   mailer_templates_magic_link_content: template('magic_link.html'),
-  mailer_subjects_email_change: 'Your LightStack code',
+  mailer_subjects_email_change: 'Your Lightstack code',
   mailer_templates_email_change_content: template('email_change.html'),
 };
 

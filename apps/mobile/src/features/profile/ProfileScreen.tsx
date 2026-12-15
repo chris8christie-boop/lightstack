@@ -102,7 +102,7 @@ export function ProfileScreen({ handle, showBack }: { handle: string; showBack?:
         {fetched.isPending && !mineByHandle ? (
           <Spinner style={{ flex: 1 }} />
         ) : failed ? (
-          <Empty icon="people" title="LightStack" body={errorMessage(fetched.error)}>
+          <Empty icon="people" title="Lightstack" body={errorMessage(fetched.error)}>
             <Button label="Try again" onPress={() => void fetched.refetch()} />
           </Empty>
         ) : (
@@ -125,7 +125,7 @@ export function ProfileScreen({ handle, showBack }: { handle: string; showBack?:
   if (source.isPending) empty = <Spinner />;
   else if (source.isError && !source.data)
     empty = (
-      <Empty icon="photo" title="LightStack" body={errorMessage(source.error)}>
+      <Empty icon="photo" title="Lightstack" body={errorMessage(source.error)}>
         <Button label="Try again" onPress={() => void source.refetch()} />
       </Empty>
     );

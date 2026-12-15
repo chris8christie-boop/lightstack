@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "LightStack",
+    "name": "Lightstack",
     "slug": "lightstack",
     "version": "0.1.0",
     "orientation": "default",
@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSPhotoLibraryUsageDescription": "LightStack opens your photo library so you can choose photos to share.",
+        "NSPhotoLibraryUsageDescription": "Lightstack opens your photo library so you can choose photos to share.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -26,8 +26,8 @@
     "web": {
       "output": "single",
       "favicon": "./assets/images/favicon.png",
-      "name": "LightStack",
-      "shortName": "LightStack",
+      "name": "Lightstack",
+      "shortName": "Lightstack",
       "backgroundColor": "#FFFFFF",
       "themeColor": "#FFFFFF"
     },
@@ -48,7 +48,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "LightStack opens your photo library so you can choose photos to share.",
+          "photosPermission": "Lightstack opens your photo library so you can choose photos to share.",
           "cameraPermission": false,
           "microphonePermission": false
         }

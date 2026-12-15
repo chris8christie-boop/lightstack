@@ -75,7 +75,7 @@ export async function publishPost(input: {
   }
   const postId = draft.postId;
 
-  const seg = rightsSegment(name.trim().slice(0, 60) || 'LightStack member');
+  const seg = rightsSegment(name.trim().slice(0, 60) || 'Lightstack member');
   type Task = { f: Frame; k: 'display' | 'thumb' | 'large'; size: Size; bucket: 'photos' | 'large'; path: string };
   const tasks: Task[] = [];
   frames.forEach((f, i) => {

@@ -1,4 +1,4 @@
-# LightStack status
+# Lightstack status
 
 Updated 15 December 2026.
 

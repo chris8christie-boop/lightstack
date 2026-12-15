@@ -287,11 +287,11 @@
       // Set the same templates on the hosted projects (dashboard, or supabase config push).
       "template": {
         "magic_link": {
-          "subject": "Your LightStack sign in code",
+          "subject": "Your Lightstack sign in code",
           "content_path": "./supabase/templates/magic_link.html"
         },
         "email_change": {
-          "subject": "Your LightStack code",
+          "subject": "Your Lightstack code",
           "content_path": "./supabase/templates/email_change.html"
         }
       },

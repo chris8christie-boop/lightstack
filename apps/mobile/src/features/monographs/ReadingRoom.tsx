@@ -63,7 +63,7 @@ export function ReadingRoom({ authorId, seriesKey }: { authorId: string; seriesK
   useEffect(() => {
     if (monos.isSuccess && !mono && !told.current) {
       told.current = true;
-      toast('That monograph is no longer on LightStack.');
+      toast('That monograph is no longer on Lightstack.');
       goBack();
     }
   }, [monos.isSuccess, mono, toast]);
@@ -94,7 +94,7 @@ export function ReadingRoom({ authorId, seriesKey }: { authorId: string; seriesK
     return (
       <View style={[styles.fill, { backgroundColor: c.bg }]}>
         {monos.isError || series.isError ? (
-          <Empty icon="book" title="LightStack" body={errorMessage(monos.error ?? series.error)}>
+          <Empty icon="book" title="Lightstack" body={errorMessage(monos.error ?? series.error)}>
             <Button label="Try again" onPress={() => void Promise.all([monos.refetch(), series.refetch()])} />
           </Empty>
         ) : (

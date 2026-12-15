@@ -1,4 +1,4 @@
-# LightStack website
+# Lightstack website
 
 Next.js on Vercel (SPEC section 5.15): the landing page now; `/@handle`, `/p/<id>`, the legal pages and the staff admin follow in later phases.
 

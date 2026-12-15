@@ -24,7 +24,7 @@ const fileName = (name: string) => String(name || '') || 'This file';
 
 /* the RAW check's messages, as the prototype words them */
 export const rawMessages = {
-  notRaw: (name: string) => fileName(name) + ' does not look like a camera RAW file LightStack can read.',
+  notRaw: (name: string) => fileName(name) + ' does not look like a camera RAW file Lightstack can read.',
   noPreview: (name: string) => fileName(name) + ' has no built in preview to compare against.',
   previewUnreadable: (name: string) => 'The preview inside ' + fileName(name) + ' could not be read.',
   readFailed: (name: string) => 'Could not read ' + rawName(name) + '.',

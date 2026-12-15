@@ -5,7 +5,7 @@ import './globals.css';
 const site = process.env.NEXT_PUBLIC_SITE_URL;
 
 export const metadata: Metadata = {
-  title: { default: 'LightStack', template: '%s · LightStack' },
+  title: { default: 'Lightstack', template: '%s · Lightstack' },
   description: 'Photo sharing for photographers.',
   ...(site ? { metadataBase: new URL(site) } : null),
 };

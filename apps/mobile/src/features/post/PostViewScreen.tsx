@@ -90,7 +90,7 @@ function PostView({ id: firstId, startPhoto }: { id: string; startPhoto: number 
   // gone while open: deleted, removed or blocked
   useEffect(() => {
     if (post.isSuccess && !post.data && list.length > 1) {
-      toast('That post is no longer on LightStack.');
+      toast('That post is no longer on Lightstack.');
       goBack();
     }
   }, [post.isSuccess, post.data, list.length, toast]);

@@ -21,7 +21,7 @@ const MESSAGES: Record<string, string> = {
   post_limit: postMessages.postLimit,
   slow_down: 'Too many actions at once. Wait a moment and try again.',
   rate_limited: 'Too many actions at once. Wait a moment and try again.',
-  offline: 'LightStack is offline right now.',
+  offline: 'Lightstack is offline right now.',
   handle_taken: 'That handle is taken. Try another.',
   invite_invalid: 'This invite link has expired or has been used. Ask for a new one.',
   age_check_needed: 'Confirm your age to join.',

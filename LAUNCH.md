@@ -15,7 +15,7 @@ Step 1 is done. Start steps 2 and 3 today. Apple and Google can take one to thre
 Kept here because production is set up the same way in step 7.
 
 1. Sign in at supabase.com. If you have no staging project yet, press New project:
-   * name it LightStack staging
+   * name it Lightstack staging
    * pick the Sydney region
    * press Generate a password, and save the password in your password manager
 
@@ -108,7 +108,7 @@ Apple asks for your company's website when you enrol, so having the domain early
 
 1. I send the builds for review. You press Submit in App Store Connect and in the Play Console. I'll say exactly where.
 2. Apple usually replies in a day or two, and Google in a few days. If either says no, send me their message and I'll fix it.
-3. Once both stores approve and the lawyer has signed off, switch on "Sign ups open" in the admin. LightStack is public.
+3. Once both stores approve and the lawyer has signed off, switch on "Sign ups open" in the admin. Lightstack is public.
 
 ## Questions waiting on you (answer any time)
 

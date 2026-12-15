@@ -16,7 +16,7 @@ export function heicLike(type: string, name: string, head?: Uint8Array | null): 
 /* the checks prepFrame makes before reading a file: video, GIF, RAW, not a photo type, or too big */
 export function fileRefusal(f: { name: string; type: string; size: number }): string | null {
   const type = String(f.type || '').toLowerCase(), name = nameOf(f.name);
-  if (type.startsWith('video/')) return name + ' is a video. LightStack takes photos only.';
+  if (type.startsWith('video/')) return name + ' is a video. Lightstack takes photos only.';
   if (type === 'image/gif') return name + ' is a GIF. Choose a photo.';
   if (RAW_EXT.test(f.name || '')) return name + ' is a RAW file. Choose your finished photos, then use Verify with RAW.';
   if (!/^image\/(jpeg|jpg|pjpeg|png|webp|heic|heif|avif)$/.test(type) && !/\.(jpe?g|png|webp|heic|heif|avif)$/i.test(f.name || '')) {

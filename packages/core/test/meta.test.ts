@@ -142,13 +142,13 @@ describe('single files from the fixtures README', () => {
 
 describe('fileRefusal', () => {
   test.each([
-    [{ name: 'clip.mov', type: 'video/quicktime', size: 1 }, 'clip.mov is a video. LightStack takes photos only.'],
+    [{ name: 'clip.mov', type: 'video/quicktime', size: 1 }, 'clip.mov is a video. Lightstack takes photos only.'],
     [{ name: 'loop.gif', type: 'image/gif', size: 1 }, 'loop.gif is a GIF. Choose a photo.'],
     [{ name: 'IMG_0001.CR2', type: '', size: 1 }, 'IMG_0001.CR2 is a RAW file. Choose your finished photos, then use Verify with RAW.'],
     [{ name: 'shot.dng', type: 'image/x-adobe-dng', size: 1 }, 'shot.dng is a RAW file. Choose your finished photos, then use Verify with RAW.'],
     [{ name: 'notes.pdf', type: 'application/pdf', size: 1 }, 'notes.pdf is not a JPEG, PNG or WebP photo.'],
     [{ name: 'huge.jpg', type: 'image/jpeg', size: 120e6 + 1 }, 'huge.jpg is over 120 MB. Export a smaller JPEG.'],
-    [{ name: '', type: 'video/mp4', size: 1 }, 'This file is a video. LightStack takes photos only.'],
+    [{ name: '', type: 'video/mp4', size: 1 }, 'This file is a video. Lightstack takes photos only.'],
   ])('%o', (file, message) => {
     expect(fileRefusal(file)).toBe(message);
   });

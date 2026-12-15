@@ -91,7 +91,7 @@ export function SettingsScreen() {
             <View style={{ flex: 1 }}>
               <T size={16}>Public profile page</T>
               <T size={13} tone="ink2" lh={18}>
-                Anyone can see your profile and posts on the LightStack website.
+                Anyone can see your profile and posts on the Lightstack website.
               </T>
             </View>
             <Switch value={publicPage} onValueChange={v => void togglePublic(v)} label="Public profile page" />

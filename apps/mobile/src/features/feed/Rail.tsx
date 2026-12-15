@@ -84,7 +84,7 @@ export function Rail() {
         </>
       ) : null}
       <T size={12} tone="ink3" style={{ marginTop: 24 }}>
-        LightStack, photo sharing for photographers
+        Lightstack, photo sharing for photographers
       </T>
     </View>
   );

@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/icons';
 import { Button, Field, Press, T } from '@/components/ui';
-import { AppIcon } from '@/features/feed/Welcome';
+import { Wordmark } from '@/components/wordmark';
 import { errorCode, errorMessage } from '@/lib/errors';
 import { supabase } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme';
@@ -84,7 +84,7 @@ export function SignInScreen() {
         </Press>
       </View>
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 40 }]}>
-        <AppIcon size={64} />
+        <Wordmark width={160} />
         <T size={28} weight="800" align="center" lh={32} style={styles.h2} accessibilityRole="header">
           Sign in
         </T>

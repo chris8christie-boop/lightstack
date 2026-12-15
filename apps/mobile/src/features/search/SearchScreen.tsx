@@ -184,7 +184,7 @@ function PostsTab({ q, filter, setFilter }: { q: string; filter: string; setFilt
   if (res.isPending) empty = <Spinner />;
   else if (res.isError && !res.data)
     empty = (
-      <Empty icon="photo" title="LightStack" body={errorMessage(res.error)}>
+      <Empty icon="photo" title="Lightstack" body={errorMessage(res.error)}>
         <Button label="Try again" onPress={() => void res.refetch()} />
       </Empty>
     );
@@ -278,7 +278,7 @@ function PeopleTab({ q }: { q: string }) {
         await Clipboard.setStringAsync(link);
         toast('Invite link copied');
       } else {
-        await Share.share({ message: 'Join LightStack, photo sharing for photographers. ' + link });
+        await Share.share({ message: 'Join Lightstack, photo sharing for photographers. ' + link });
       }
     } catch (e) {
       toast(errorMessage(e));
@@ -301,7 +301,7 @@ function PeopleTab({ q }: { q: string }) {
   if (people.isPending) empty = <Spinner />;
   else if (people.isError && !people.data)
     empty = (
-      <Empty icon="people" title="LightStack" body={errorMessage(people.error)}>
+      <Empty icon="people" title="Lightstack" body={errorMessage(people.error)}>
         <Button label="Try again" onPress={() => void people.refetch()} />
       </Empty>
     );
@@ -455,7 +455,7 @@ function MonographsTab({ q }: { q: string }) {
   if (monos.isPending) empty = <Spinner />;
   else if (monos.isError && !monos.data)
     empty = (
-      <Empty icon="book" title="LightStack" body={errorMessage(monos.error)}>
+      <Empty icon="book" title="Lightstack" body={errorMessage(monos.error)}>
         <Button label="Try again" onPress={() => void monos.refetch()} />
       </Empty>
     );

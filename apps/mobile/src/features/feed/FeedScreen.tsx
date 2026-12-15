@@ -145,7 +145,7 @@ export function FeedScreen() {
   if (loading) empty = <Spinner />;
   else if (failed)
     empty = (
-      <Empty icon="photo" title="LightStack" body={errorMessage(feed.error)}>
+      <Empty icon="photo" title="Lightstack" body={errorMessage(feed.error)}>
         <Button label="Try again" onPress={() => void feed.refetch()} />
       </Empty>
     );
