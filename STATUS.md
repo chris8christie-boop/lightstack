@@ -24,7 +24,7 @@ Phase 0 is built, pushed to GitHub, CI is green, and staging is live with the ac
   6. prints the public settings a web build needs, and checks that joining works end to end: an anonymous sign in and the onboard function, with the test member deleted afterwards (passes)
   7. turns screening on or off, if chosen when starting the run (it is off on staging, so posts don't wait at Checking)
 
-  "Beta tools" (`.github/workflows/beta.yml`) makes invite links and gives a member the founder role on staging. One invite with 30 uses exists. Chris joined staging as @chris_christie on 15 December and is the founder.
+  "Beta tools" (`.github/workflows/beta.yml`) makes invite links and gives a member the founder role on staging. One invite with 30 uses exists. Chris has two staging accounts from joining twice: @christopher_christie (his phone, with his email) and @chris_christie (no email). Both have the founder role until he says which to keep.
 * **The website on Vercel.** Chris connected the repository to Vercel, which builds `apps/site` on every push.
 * **The web app on Vercel** (project `lightstack-mobile`, built from `apps/mobile` on every push). `apps/mobile/vercel.json` and `apps/mobile/.env.production` (public values only: the staging URL and publishable key) mean it needs no settings in Vercel. Addresses with "git-main" or a random code in them are private to Chris's Vercel account; the public address is the one under Domains, or every address once Vercel Authentication is off under Deployment Protection.
 * **Database, on the local stack.** The migrations apply. Later migrations add the read functions (search, monographs, liked by), `founders()`, and the kit update's spam guard, report reason and `feed_prefs`. All 51 row level security checks and all 31 read function checks pass on the embedded database. The 51 access rule checks also pass on the real local stack, with Supabase's own auth and storage, and leave no data behind.
@@ -99,7 +99,7 @@ Phase 0 is built, pushed to GitHub, CI is green, and staging is live with the ac
 
 ## Blocked
 
-* **Sign in codes on staging.** Supabase won't send our code emails until the project has its own email sender (SMTP). Until then, joining by invite works, but Keep your account and Sign in on another device do not. This needs an email service and the domain.
+* **Sign in codes on staging.** Supabase won't send our code emails until the project has its own email sender (SMTP), so for now it sends its own emails with a link instead of a code. The link works: staging's site address is the web app, the app passes its own address as the return link, and the code screens finish by themselves once the link is tapped. Codes need an email service and the domain.
 * **Running on iPhone and Android.** There is no simulator or phone here. Both bundles build cleanly in CI. A run on a phone needs one of these:
   * an EAS build, which needs an Expo account
   * `pnpm dev:mobile` on your computer, with Expo Go on your phone
