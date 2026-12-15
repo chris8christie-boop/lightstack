@@ -28,7 +28,7 @@ Kept here because production is set up the same way in step 7.
    * `SUPABASE_DB_URL`: the connection string
    * `SUPABASE_PROJECT_REF`: the project ref
    * `SUPABASE_ACCESS_TOKEN`: the token
-4. Tell me "staging done". I run the deploy and the 44 checks, then send you the few staging settings to switch on. That is about 5 minutes of clicking.
+4. Tell me "staging done". I run the deploy and the access rule checks, then send you the few staging settings to switch on. That is about 5 minutes of clicking.
 
 ## Step 2. Company and D-U-N-S number (start today)
 

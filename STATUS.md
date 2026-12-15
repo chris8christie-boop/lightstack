@@ -2,7 +2,7 @@
 
 Updated 15 December 2026.
 
-Phase 0 is built, pushed to GitHub, CI is green, and staging is live with all 44 access rule checks passing there. One exit check remains: the app on real phones, which waits on the Expo, Apple and Google accounts. Phase 1 screens are built and work end to end on the web build against the local Supabase stack.
+Phase 0 is built, pushed to GitHub, CI is green, and staging is live with the access rule checks passing there. One exit check remains: the app on real phones, which waits on the Expo, Apple and Google accounts. Phase 1 screens are built and work end to end on the web build against the local Supabase stack, now including the 15 December kit update (see below).
 
 ## Done
 
@@ -12,22 +12,22 @@ Phase 0 is built, pushed to GitHub, CI is green, and staging is live with all 44
 * **CI** (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests, in three jobs:
   * typecheck, lint, unit tests, Edge Function tests and the database checks
   * the site build, and the app bundled for the web, iOS and Android
-  * the real Supabase stack with every migration, the seed, and the 44 access rule checks
+  * the real Supabase stack with every migration, the seed, and the 51 access rule checks
 
   The first run passed all three jobs.
 * **Supabase staging** (Sydney), set up 15 December. "Deploy to staging" (`.github/workflows/staging.yml`) runs by hand from the Actions tab. It:
-  1. pushes the migrations (all three are applied)
-  2. runs the 44 access rule checks on staging, inside one transaction that is rolled back, so staging keeps no test data (all pass)
+  1. pushes the migrations
+  2. runs the 51 access rule checks on staging, inside one transaction that is rolled back, so staging keeps no test data
   3. deploys the onboard function
   4. sets the auth settings: anonymous sign ins, confirm email, six digit codes, the site and redirect addresses
   5. turns screening on or off, if chosen when starting the run (it is off on staging, so posts don't wait at Checking)
-* **Database, on the local stack.** The migrations apply. Two later migrations add the read functions (search, monographs, liked by) and `founders()`. All 44 row level security checks and all 31 read function checks pass on the embedded database. The 44 access rule checks also pass on the real local stack, with Supabase's own auth and storage, and leave no data behind.
+* **Database, on the local stack.** The migrations apply. Later migrations add the read functions (search, monographs, liked by), `founders()`, and the kit update's spam guard, report reason and `feed_prefs`. All 51 row level security checks and all 31 read function checks pass on the embedded database. The 51 access rule checks also pass on the real local stack, with Supabase's own auth and storage, and leave no data behind.
 * **Environment variables.** `.env.example` lists every variable and where it lives. The repository holds no secrets.
 * **App shell.**
-  * Navigation: a floating tab bar on phones and a side bar from 900 wide.
+  * Navigation: the classic tab bar on phones (Home, Search, Create, Activity, Profile) and a side bar from 900 wide.
   * The design tokens in light and dark, with a System, Light or Dark choice.
   * Icons drawn from the logo for iOS, Android (adaptive and themed) and the web.
-* **Site shell.** The tokens, light and dark, and a landing page with the welcome screen's four promises.
+* **Site shell.** The tokens, light and dark, and a landing page led by the script wordmark, with the welcome screen's lines.
 * **packages/core.** The prototype's photo and text logic is ported with 378 tests against `design/fixtures`:
   * metadata readers
   * AI and Content Credentials markers
@@ -46,7 +46,8 @@ Phase 0 is built, pushed to GitHub, CI is green, and staging is live with all 44
   * Keep your account adds an email with a six digit code. It is offered after joining and again after the first post.
   * Sign in on another device takes an email code.
 * **Feed.**
-  * Everyone, Following and Picks.
+  * Following, Friends and Everyone, saved to the account. Everyone has the Picks tray and the chosen genres.
+  * Viewing mode: one tap opens a photo full screen; two taps like.
   * Carousels with the white border.
   * A "New posts" pill.
   * The post menu, likes, saves, comments, follows, Picks, report, block and delete.
@@ -58,20 +59,30 @@ Phase 0 is built, pushed to GitHub, CI is green, and staging is live with all 44
   * The picker and the photo pipeline: three sizes made on the device, location and serial data removed, the copyright written in.
   * Refusals in the prototype's words.
   * The AI label is locked on when files carry AI markers.
-  * The one post a day wait, and uploads.
+  * Uploads, and the spam guard's message (the server refuses a 21st post in 24 hours).
 * **Other screens.**
   * Edit info.
   * Search: posts, photographers and monographs.
   * The reading room.
-  * Profile, Edit profile and Picks.
-  * The phase 1 Settings: keep your account, handle, public profile page, appearance and sign out.
+  * Activity: likes, comments, follows and Picks, with a dot for anything new.
+  * Profile with Follow and Contact, Edit profile, and the square grid.
+  * The phase 1 Settings: keep your account, handle, your feed, public profile page, appearance and sign out.
 * **Compared with the design.** Every screen was compared side by side with `design/screens` at 390 by 844 and 1280 by 820, light and dark. Differences found were fixed, including web shadows that were not drawing and the desktop post view's top bar.
-* **Last full check** (14 December, all passing):
+* **The 15 December kit update** (`design/CHANGES-2026-12-15.md`), all in:
+  * the Lightstack spelling and the script wordmark in the top bar, side bar, join screen and website header
+  * no daily limit, only the spam guard; the report reason Unlabelled AI edit
+  * the feed tabs, genres (on the join screen and in Settings under Your feed), the Picks tray and viewing mode
+  * Activity in the tab bar, the classic tab bar, the moon or sun toggle
+  * the time and camera on one line, 24 pt icons, more space between posts
+  * Follow and Contact on profiles, the square grid with RAW marks
+  * the database changes as a new migration, because the first one had already run on staging
+  * at Chris's request, Verified with RAW is left off the join screen and the website; RAW checks and the badge stay
+* **Last full check** (15 December, all passing):
   * typecheck and lint in every package
   * 378 core tests, 7 onboard tests and 1 verify test
-  * 44 and 31 database checks, and the 44 again on the real local stack
+  * 51 and 31 database checks, and the 51 again on the real local stack
   * the site build
-  * the app bundled for the web, iOS and Android from a clean checkout
+  * the app bundled for the web, iOS and Android
 
 ## In progress
 
@@ -137,6 +148,8 @@ These are places where the spec and the prototype differ, or the prototype has n
 * **The join screen's "Not now"** became "Sign in", so a member on a new phone can get back to their account.
 * **Settings** opens from a gear on your own profile.
 * **Sign in and Keep your account** use six digit email codes instead of magic links. Codes work the same inside the app and on the web.
+* **Your feed** lives in Settings, as SPEC 5.13 says. The prototype puts the same field in Edit profile; where they differ, the SPEC wins. "Change" on the genre line opens Settings.
+* **The top bar** has the prototype's frosted colour. Content scrolls below it rather than under it, so the blur itself doesn't show.
 
 ## Try it locally
 

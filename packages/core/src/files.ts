@@ -1,6 +1,6 @@
 // Checks on a chosen photo before and after decoding, with the prototype's messages (prepFrame, addFiles).
 import { MAX_FILE_BYTES, MAX_PHOTOS, MIN_LONG_EDGE, RAW_EXT } from './constants';
-import { plural, waitLabel } from './time';
+import { plural } from './time';
 
 const nameOf = (name: string) => String(name || '') || 'This file';
 

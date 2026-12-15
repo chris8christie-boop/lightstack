@@ -8,7 +8,7 @@ Run `supabase --help` to see what the CLI can do, or read the [local development
 
 ## Tests
 
-* `pnpm test:db` runs the access rule checks (`tests/rls.test.mjs`, 44 checks) and the read function checks (`tests/read.test.mjs`, 31 checks) on an embedded Postgres, after every migration. Nothing needs to be running.
+* `pnpm test:db` runs the access rule checks (`tests/rls.test.mjs`, 51 checks) and the read function checks (`tests/read.test.mjs`, 31 checks) on an embedded Postgres, after every migration. Nothing needs to be running.
 * With `supabase start` running, this runs the access rule checks on the real stack, with Supabase's own auth and storage:
 
   ```
