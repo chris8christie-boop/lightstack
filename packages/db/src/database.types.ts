@@ -99,6 +99,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"feed_prefs": {
+                  Row: {
+                    "genres": (string)[],"tab": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "genres"?: (string)[],"tab"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "genres"?: (string)[],"tab"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "feed_prefs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"follows": {
                   Row: {
                     "created_at": string,"followee_id": string,"follower_id": string

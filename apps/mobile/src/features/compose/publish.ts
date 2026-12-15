@@ -1,6 +1,6 @@
 /**
- * Sharing a post: the server decides the time, the one post a day limit and the status.
- * 1. Insert the post (it starts as processing; the database refuses a second post within a day).
+ * Sharing a post: the server decides the time, the spam guard and the status.
+ * 1. Insert the post (it starts as processing; the database refuses a 21st post within 24 hours).
  * 2. Upload each photo's three sizes with the copyright block written in, three at a time.
  * 3. Insert the photo rows, then publish_post makes it live, or holds it for screening.
  * A failed attempt keeps what already uploaded, so Share again picks up where it stopped.
@@ -12,27 +12,10 @@ import { supabase } from '@/lib/supabase';
 
 import { readAll, type Frame, type Size } from './pipeline';
 
-const DAY = 86_400_000;
 
 export type Draft = { postId: string | null; rowsDone: boolean };
 
-/** How long until you can post again; founders are not limited. Pending drafts don't count. */
-export async function paceLeft(uid: string, founder: boolean): Promise<number> {
-  if (founder) return 0;
-  const { data, error } = await supabase
-    .from('posts')
-    .select('created_at')
-    .eq('author_id', uid)
-    .in('status', ['screening', 'live', 'held'])
-    .gt('created_at', new Date(Date.now() - DAY).toISOString())
-    .order('created_at', { ascending: false })
-    .limit(1);
-  if (error) throw error;
-  const last = data?.[0]?.created_at;
-  return last ? Math.max(0, Date.parse(last) + DAY - Date.now()) : 0;
-}
-
-/** Removes an unfinished post and the files it uploaded, so it never counts against the daily limit. */
+/** Removes an unfinished post and the files it uploaded, so it never counts against the spam guard. */
 export async function deleteDraft(uid: string, postId: string) {
   await supabase.from('posts').delete().eq('id', postId).eq('status', 'processing');
   for (const bucket of ['photos', 'large'] as const) {

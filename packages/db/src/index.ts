@@ -11,16 +11,19 @@ export type Photo = Tables<'photos'>;
 export type Comment = Tables<'comments'>;
 export type MonographNote = Tables<'monograph_notes'>;
 export type AccountPrivate = Tables<'account_private'>;
+export type FeedPrefs = Tables<'feed_prefs'>;
 export type AppRole = Database['public']['Enums']['app_role'];
 
 export type PostStatus = 'processing' | 'screening' | 'live' | 'held' | 'removed';
 export type AiLabel = 'none' | 'self' | 'file';
 export type Verification = 'none' | 'pending' | 'raw' | 'content_credentials' | 'failed';
 export type AgeStatus = 'unchecked' | 'declared' | 'over16' | 'under16' | 'exempt';
+/** The feed tabs, in the order they show. */
+export type FeedTab = 'following' | 'friends' | 'everyone';
 
 /** Error codes raised by the database functions and triggers (`raise exception '<code>'`). */
 export type DbErrorCode =
-  | 'one_post_a_day'
+  | 'post_limit'
   | 'slow_down'
   | 'not_signed_in'
   | 'already_joined'

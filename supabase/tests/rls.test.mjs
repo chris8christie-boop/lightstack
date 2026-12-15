@@ -48,11 +48,11 @@ const [ph] = await q("insert into public.photos (post_id, author_id, position, d
 ok(ph.verification === 'none' && ph.raw_score === null && ph.raw_hash === null, 'device cannot mark a photo verified');
 ok((await err(() => q("insert into public.photos (post_id, author_id, position, display_path, large_path, width, height, large_width, large_height) values ($1, $2, 1, 'a/2.jpg', 'a/2l.jpg', 1, 1000000, 1e9, 1e9)", [p1.id, U.A]))).includes('check'), 'impossible photo sizes are refused');
 ok((await q('select public.publish_post($1) as s', [p1.id]))[0].s === 'live', 'post goes live once photos are in');
-ok((await err(() => q("insert into public.posts (author_id, caption) values ($1, 'second today')", [U.A]))).includes('one_post_a_day'), 'second post within a day is refused');
+ok(!(await err(() => q("insert into public.posts (author_id, caption) values ($1, 'second today')", [U.A]))), 'a second post the same day is allowed');
 await as('F');
 const [f1] = await q("insert into public.posts (author_id, caption) values ($1, 'founder one') returning id", [U.F]);
 ok(!!f1, 'founder posts');
-ok(!(await err(() => q("insert into public.posts (author_id, caption) values ($1, 'founder two')", [U.F]))), 'founder is not limited to one a day');
+ok(!(await err(() => q("insert into public.posts (author_id, caption) values ($1, 'founder two')", [U.F]))), 'founder posts again the same day');
 ok((await err(() => q("update public.posts set like_count = 500 where id = $1", [p1.id]))).includes('permission'), 'counts cannot be edited by anyone');
 
 console.log('likes, saves and comments');
@@ -102,6 +102,17 @@ ok((await err(() => q("insert into storage.objects (bucket_id, name) values ('ph
 ok((await err(() => q("update public.photos set verification = 'raw' where id = $1", [ph.id]))).includes('permission'), 'members cannot change verification');
 await asService(); await q("update public.photos set verification = 'raw', raw_score = 0.92, raw_hash = 'abc' where id = $1", [ph.id]);
 await as('A'); ok((await q('select verification from public.photos where id = $1', [ph.id]))[0].verification === 'raw', 'the verification job can mark it');
+
+console.log('spam guard, report reasons and feed choices');
+await admin(); const have = (await q("select count(*)::int as n from public.posts where author_id = $1 and created_at > now() - interval '24 hours'", [U.B]))[0].n;
+await as('B'); for (let i = have; i < 20; i++) await q('insert into public.posts (author_id, caption) values ($1, $2)', [U.B, 'burst ' + i]);
+ok((await err(() => q("insert into public.posts (author_id, caption) values ($1, 'one too many')", [U.B]))).includes('post_limit'), 'a 21st post within 24 hours is refused as spam');
+ok(!(await err(() => q("insert into public.reports (reporter_id, target_type, target_id, reason) values ($1, 'profile', $2, 'unlabelled_ai')", [U.B, U.A]))), 'members can report an unlabelled AI edit');
+await as('A'); ok(!(await err(() => q("insert into public.feed_prefs (user_id, tab, genres) values ($1, 'friends', '{Landscape,Street}')", [U.A]))), 'members save their feed tab and genres');
+ok((await err(() => q("update public.feed_prefs set tab = 'for_you' where user_id = $1", [U.A]))).includes('check'), 'the tab is Following, Friends or Everyone');
+ok((await err(() => q("update public.feed_prefs set genres = '{Cats}' where user_id = $1", [U.A]))).includes('check'), 'genres come from the list');
+await as('B'); ok((await q('select count(*)::int as n from public.feed_prefs'))[0].n === 0, 'feed choices are private');
+ok((await err(() => q('insert into public.feed_prefs (user_id) values ($1)', [U.A]))).includes('row-level security'), 'members cannot set someone else\'s');
 await admin();
 console.log(`\n${pass} passed, ${failed} failed`);
 await db.close();

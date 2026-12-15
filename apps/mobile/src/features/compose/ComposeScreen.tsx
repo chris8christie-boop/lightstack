@@ -18,7 +18,7 @@ import { useMySeries } from '@/api/people';
 import { Avatar } from '@/components/Avatar';
 import { useFeedback } from '@/components/feedback';
 import { Icon, Seal } from '@/components/icons';
-import { Button, Empty, HeaderButton, MAX_FONT_SCALE, Press, Spinner, T } from '@/components/ui';
+import { Button, Empty, HeaderButton, MAX_FONT_SCALE, Press, T } from '@/components/ui';
 import { errorCode, errorMessage } from '@/lib/errors';
 import { goBack } from '@/lib/nav';
 import { useMe } from '@/lib/session';
@@ -32,10 +32,10 @@ import { AI_HINT, PostFields, type PostInfo } from './PostFields';
 import { showFeedTop } from '../feed/FeedScreen';
 import { offerAfterPost } from '../join/keep';
 
-import { cleanupDrafts, deleteDraft, paceLeft, publishPost, type Draft } from './publish';
+import { cleanupDrafts, deleteDraft, publishPost, type Draft } from './publish';
 
 type Note = { text: string; kind: 'mutd' | 'err' | 'flag' } | null;
-type Stage = 'checking' | 'pace' | 'block' | 'work';
+type Stage = 'block' | 'work';
 
 const FINE =
   'Sharing confirms these are your own photographs. Location and serial data are removed from the files, and your name and copyright are written into them.';
@@ -76,12 +76,10 @@ export function ComposeScreen() {
   const insets = useSafeAreaInsets();
   const qc = useQueryClient();
   const { toast } = useFeedback();
-  const { uid, profile, isFounder, isAnonymous, email } = useMe();
+  const { uid, profile, isAnonymous, email } = useMe();
   const series = useMySeries(uid).data ?? [];
 
-  // the web opens the file chooser straight away (see below), so it starts on the work view
-  const [stage, setStage] = useState<Stage>(Platform.OS === 'web' ? 'work' : 'checking');
-  const [wait, setWait] = useState(0);
+  const [stage, setStage] = useState<Stage>('work');
   const [frames, setFrames] = useState<Frame[]>([]);
   const [busy, setBusy] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -98,8 +96,6 @@ export function ComposeScreen() {
     ai: false,
   });
   const draft = useRef<Draft>({ postId: null, rowsDone: false });
-  /** the daily limit applies: whatever the picker returns is not used */
-  const paced = useRef(false);
   const alive = useRef(true);
   const started = useRef(false);
 
@@ -126,7 +122,7 @@ export function ComposeScreen() {
   };
 
   const addChosen = async (chosen: Picked[] | null, room: number, first: boolean) => {
-    if (!alive.current || paced.current) return;
+    if (!alive.current) return;
     if (!chosen || !chosen.length) {
       if (first) goBack();
       return;
@@ -145,7 +141,7 @@ export function ComposeScreen() {
       } catch {
         r = { err: prepareFailedRefusal(list[k]!.name) };
       }
-      if (!alive.current || paced.current) return;
+      if (!alive.current) return;
       if ('err' in r) skipped.push(r.err);
       else {
         got.push(r.frame);
@@ -165,39 +161,14 @@ export function ComposeScreen() {
     else setNote(forced ? { text: postMessages.aiFound, kind: 'flag' } : null);
   };
 
-  // First tidy any unfinished post and check the daily limit, then open the picker. Browsers open a file
-  // chooser only straight after a tap, so on the web the picker opens at once and the check runs alongside.
+  // Open the picker at once (browsers open a file chooser only straight after a tap), and tidy any
+  // unfinished post alongside, because unfinished posts count towards the spam guard.
   useEffect(() => {
     alive.current = true;
     if (started.current) return;
     started.current = true;
-    const check = (async () => {
-      try {
-        await cleanupDrafts(uid);
-        return await paceLeft(uid, isFounder);
-      } catch {
-        return 0; // the server checks again when sharing
-      }
-    })();
-    const pace = (left: number) => {
-      if (!alive.current || left <= 0) return false;
-      paced.current = true;
-      setWait(left);
-      setStage('pace');
-      setFrames([]);
-      setNote(null);
-      return true;
-    };
-    if (Platform.OS === 'web') {
-      void choose(MAX_PHOTOS).then(chosen => addChosen(chosen, MAX_PHOTOS, true));
-      void check.then(pace);
-    } else {
-      void check.then(left => {
-        if (!alive.current || pace(left)) return;
-        setStage('work');
-        void addPhotos(true);
-      });
-    }
+    void cleanupDrafts(uid).catch(() => undefined);
+    void choose(MAX_PHOTOS).then(chosen => addChosen(chosen, MAX_PHOTOS, true));
     return () => {
       alive.current = false;
     };
@@ -239,10 +210,7 @@ export function ComposeScreen() {
       if (isAnonymous && !email) void offerAfterPost();
     } catch (e) {
       setProgress(null);
-      if (errorCode(e) === 'one_post_a_day') {
-        const left = await paceLeft(uid, isFounder).catch(() => 0);
-        setNote({ text: postMessages.oneADay(left || 3_600_000), kind: 'err' });
-      } else setNote({ text: errorMessage(e), kind: 'err' });
+      setNote({ text: errorCode(e) === 'post_limit' ? postMessages.postLimit : errorMessage(e), kind: 'err' });
     } finally {
       if (alive.current) setSharing(false);
     }
@@ -279,11 +247,7 @@ export function ComposeScreen() {
         </View>
       ) : null}
 
-      {stage === 'checking' ? (
-        <Spinner style={{ paddingVertical: 80 }} />
-      ) : stage === 'pace' ? (
-        <Empty icon="clock" title="One post a day" body={postMessages.paceWait(wait)} />
-      ) : stage === 'block' ? (
+      {stage === 'block' ? (
         <Empty icon="warning" title="Nothing to post" body={block}>
           <Button label="Choose photos" kind="pri" size="lg" onPress={() => void addPhotos(false)} />
         </Empty>

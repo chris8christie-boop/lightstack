@@ -2,6 +2,8 @@
  * Plain messages for errors, using the prototype's strings where it has them.
  * The database raises short codes (see @lightstack/db DbErrorCode).
  */
+import { postMessages } from '@lightstack/core';
+
 type ErrorLike = { message?: string; code?: string; status?: number; name?: string } | null | undefined;
 
 export function errorCode(e: unknown): string {
@@ -16,6 +18,7 @@ export function errorCode(e: unknown): string {
 }
 
 const MESSAGES: Record<string, string> = {
+  post_limit: postMessages.postLimit,
   slow_down: 'Too many actions at once. Wait a moment and try again.',
   rate_limited: 'Too many actions at once. Wait a moment and try again.',
   offline: 'LightStack is offline right now.',

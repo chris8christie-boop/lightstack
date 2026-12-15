@@ -64,9 +64,8 @@ describe('waitLabel', () => {
     expect(waitLabel(ms)).toBe(label);
   });
 
-  test('in the composer messages', () => {
-    expect(postMessages.paceWait(5 * H + 30 * M)).toBe('You can post again in 5h 30m. Share your best frames, not the whole shoot.');
-    expect(postMessages.oneADay(12 * M)).toBe('One post a day. You can post again in 12m.');
+  test('the spam guard message', () => {
+    expect(postMessages.postLimit).toBe('That is 20 posts in 24 hours, the most Lightstack allows. Try again later.');
   });
 });
 

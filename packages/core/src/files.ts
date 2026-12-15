@@ -73,9 +73,8 @@ export const postMessages = {
   /* the edit form, when the label came from the files */
   aiStays: 'AI edit markers were found in the files, so the label stays on.',
   aiHint: 'Turn on if you used generative fill, sky replacement or AI retouching.',
-  /* the one post a day limit, before choosing and when sharing */
-  paceWait: (ms: number) => 'You can post again in ' + waitLabel(ms) + '. Share your best frames, not the whole shoot.',
-  oneADay: (ms: number) => 'One post a day. You can post again in ' + waitLabel(ms) + '.',
+  /* the spam guard: the server refuses a 21st post within 24 hours */
+  postLimit: 'That is 20 posts in 24 hours, the most Lightstack allows. Try again later.',
   /* the count under the strip: "3 photos, swipe to see all · 1 verified with RAW" */
   count: (n: number, verified: number) => (n ? plural(n, 'photo', 'photos') + (n > 1 ? ', swipe to see all' : '') + (verified ? ' · ' + verified + ' verified with RAW' : '') : ''),
 } as const;
