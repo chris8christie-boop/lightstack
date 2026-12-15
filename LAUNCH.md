@@ -8,9 +8,11 @@ Your steps, in order. I build everything in between.
 2. You create a key and paste it into GitHub as a secret. Never paste a key into the chat.
 3. You tell me "done". GitHub then runs the deploys and builds for me.
 
-Start steps 2 and 3 today. Apple and Google can take one to three weeks to approve you, and that is the slowest part of the whole plan.
+Step 1 is done. Start steps 2 and 3 today. Apple and Google can take one to three weeks to approve you, and that is the slowest part of the whole plan.
 
-## Step 1. Supabase staging (today, 15 minutes)
+## Step 1. Supabase staging (done 15 December)
+
+Kept here because production is set up the same way in step 7.
 
 1. Sign in at supabase.com. If you have no staging project yet, press New project:
    * name it LightStack staging
@@ -40,6 +42,11 @@ The spec says to put the stores under your company, never a contractor. Apple an
 1. Choose the name. This is one of the spec's open questions.
 2. Buy it from any registrar. A `.com.au` name needs an Australian ABN or company number.
 3. Leave its settings alone. I'll send the records to add once Vercel is ready.
+4. Set up an email sender, so sign in codes arrive. Supabase won't send our code emails without one. Until then joining by invite works, but Keep your account and Sign in on another device don't.
+   1. Sign up at resend.com. It's free to start.
+   2. Add your domain there. Resend shows a few records to add at the place you bought the domain.
+   3. Create an API key, and add it to the GitHub `staging` environment as a secret named `RESEND_API_KEY`.
+   4. Tell me. I'll connect it to Supabase.
 
 Apple asks for your company's website when you enrol, so having the domain early helps.
 

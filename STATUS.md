@@ -1,8 +1,8 @@
 # LightStack status
 
-Updated 14 December 2026.
+Updated 15 December 2026.
 
-Phase 0 is built, pushed to GitHub, and CI is green. Two of its exit checks remain: the access rules on staging, and the app on real phones. Both wait on access listed under Needs Chris. Phase 1 screens are built and work end to end on the web build against the local Supabase stack.
+Phase 0 is built, pushed to GitHub, CI is green, and staging is live with all 44 access rule checks passing there. One exit check remains: the app on real phones, which waits on the Expo, Apple and Google accounts. Phase 1 screens are built and work end to end on the web build against the local Supabase stack.
 
 ## Done
 
@@ -15,10 +15,12 @@ Phase 0 is built, pushed to GitHub, and CI is green. Two of its exit checks rema
   * the real Supabase stack with every migration, the seed, and the 44 access rule checks
 
   The first run passed all three jobs.
-* **Deploy to staging** (`.github/workflows/staging.yml`) runs by hand once the staging secrets are added. It:
-  1. pushes the migrations
-  2. runs the 44 access rule checks on staging, inside one transaction that is rolled back, so staging keeps no test data
+* **Supabase staging** (Sydney), set up 15 December. "Deploy to staging" (`.github/workflows/staging.yml`) runs by hand from the Actions tab. It:
+  1. pushes the migrations (all three are applied)
+  2. runs the 44 access rule checks on staging, inside one transaction that is rolled back, so staging keeps no test data (all pass)
   3. deploys the onboard function
+  4. sets the auth settings: anonymous sign ins, confirm email, six digit codes, the site and redirect addresses
+  5. turns screening on or off, if chosen when starting the run (it is off on staging, so posts don't wait at Checking)
 * **Database, on the local stack.** The migrations apply. Two later migrations add the read functions (search, monographs, liked by) and `founders()`. All 44 row level security checks and all 31 read function checks pass on the embedded database. The 44 access rule checks also pass on the real local stack, with Supabase's own auth and storage, and leave no data behind.
 * **Environment variables.** `.env.example` lists every variable and where it lives. The repository holds no secrets.
 * **App shell.**
@@ -73,14 +75,14 @@ Phase 0 is built, pushed to GitHub, and CI is green. Two of its exit checks rema
 
 ## In progress
 
-* **Phase 0 exit checks.** CI is green. The access rules on staging, and the app on an iPhone and an Android phone, each wait on an item under Blocked.
+* **Phase 0 exit checks.** CI is green and the access rules pass on staging. The app on an iPhone and an Android phone waits on an item under Blocked.
 * **Verify with RAW in Create** (SPEC 5.6, item 6). Pairing on the device comes next. The upload and the badge need the phase 2 verify job.
 * **Sign in with Apple and Google, and links that open the app** from `/join/<code>`. These need the developer accounts and the domain.
 * **A known gap until phase 2.** AI labels found in files are decided on the device. The database keeps a file label locked once set, but only the phase 2 server check stops a member faking it (rule 3).
 
 ## Blocked
 
-* **Supabase staging.** This environment cannot reach Supabase's servers, but GitHub Actions can. Once the staging secrets are in GitHub, "Deploy to staging" does the rest.
+* **Sign in codes on staging.** Supabase won't send our code emails until the project has its own email sender (SMTP). Until then, joining by invite works, but Keep your account and Sign in on another device do not. This needs an email service and the domain.
 * **Running on iPhone and Android.** There is no simulator or phone here. Both bundles build cleanly in CI. A run on a phone needs one of these:
   * an EAS build, which needs an Expo account
   * `pnpm dev:mobile` on your computer, with Expo Go on your phone
@@ -90,23 +92,15 @@ Phase 0 is built, pushed to GitHub, and CI is green. Two of its exit checks rema
 
 Access and keys, one at a time:
 
-1. **Supabase staging** in the Sydney region. In GitHub, under Settings, Environments, make an environment called `staging` and add three secrets:
-   * `SUPABASE_DB_URL`: in the Supabase project, Connect, then the Session pooler connection string, with the database password in place of `[YOUR-PASSWORD]`. A password of only letters and numbers is easiest, because symbols must be percent encoded in the string.
-   * `SUPABASE_PROJECT_REF`: the project ref, from Project Settings
-   * `SUPABASE_ACCESS_TOKEN`: a personal access token, from Account, Access Tokens
-
-   Staging also needs these settings:
-   * Confirm email on
-   * the code emails from `supabase/templates`
-   * `AGE_CHECK_STUB` (see Legal sign offs)
-   * Require screening off until the screen function exists (otherwise posts wait at Checking)
-   * the site and redirect URLs
-2. **App store and build accounts:**
+1. **App store and build accounts:**
    * an Expo account for EAS builds
    * the Apple Developer Program, for the bundle id, TestFlight and Sign in with Apple
    * the Google Play Console, for the package name and internal testing
    * Vercel, for the site and the web app
-3. **The domain** (SPEC 16). It is needed for the site, the web app at `app.<domain>`, invite links and universal links.
+
+   The step by step version is in `LAUNCH.md`.
+2. **The domain** (SPEC 16). It is needed for the site, the web app at `app.<domain>`, invite links, universal links and the email sender.
+3. **An email sender** for the code emails, such as Resend, set up on the domain. Its SMTP details go into Supabase under Authentication, Emails, SMTP settings.
 4. **Later, for phase 2:**
    * Sentry
    * PostHog
@@ -130,8 +124,8 @@ Decisions (SPEC 16):
 
 Legal sign offs (nothing was guessed):
 
-* **Country signals.** `onboard` treats a member as Australian when any signal says Australia: IP country, store region, device region or phone locale. Is that the right reading of "reasonable steps"? Which IP country header the Supabase Edge runtime passes must be confirmed on staging.
-* **The private beta in Australia.** SPEC asks for the age step to be stubbed on staging. With `AGE_CHECK_STUB` set, an Australian tester who confirms they are 16 or older can join. May invited Australian photographers join the beta that way, or must they wait for the real age check?
+* **Country signals.** `onboard` treats a member as Australian when any signal says Australia: IP country, store region, device region or phone locale. Is that the right reading of "reasonable steps"? Which IP country header the Supabase Edge runtime passes is still to be confirmed on staging.
+* **The private beta in Australia.** SPEC asks for the age step to be stubbed on staging. `AGE_CHECK_STUB` is not set on staging yet. With it set, an Australian tester who confirms they are 16 or older can join. May invited Australian photographers join the beta that way, or must they wait for the real age check?
 * **The Australian refusal message.** Without the stub, an Australian sees: "Joining from Australia needs an age check, which is not ready yet." Is that wording acceptable?
 * **RAW wording, for phase 2.** The prototype says "The RAW file was never uploaded". SPEC 7 uploads the RAW for the server check, then deletes it. The wording must match what happens.
 
