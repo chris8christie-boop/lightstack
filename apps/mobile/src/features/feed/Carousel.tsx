@@ -5,7 +5,7 @@
 import { Image } from 'expo-image';
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { Platform, Pressable, ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance, type ViewInstance } from 'react-native';
-import { GestureDetector, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
+import { GestureDetector, useExclusiveGestures, usePinchGesture, useSimultaneousGestures, useTapGesture } from 'react-native-gesture-handler';
 import Animated, {
   Easing,
   interpolate,
@@ -68,13 +68,15 @@ type Props = {
   radius: number;
   index: number;
   onIndex: (i: number) => void;
-  /** two taps */
+  /** two taps: like, with the heart burst */
   onDoubleTap: () => void;
+  /** one tap: viewing mode at this photo */
+  onTap?: () => void;
   /** counts double taps, to play the heart burst */
   burst: number;
 };
 
-export function Carousel({ post, width, height, pad, radius, index, onIndex, onDoubleTap, burst }: Props) {
+export function Carousel({ post, width, height, pad, radius, index, onIndex, onDoubleTap, onTap, burst }: Props) {
   const { c } = useTheme();
   const n = post.photos.length;
   const scroller = useRef<ScrollViewInstance>(null);
@@ -157,16 +159,34 @@ export function Carousel({ post, width, height, pad, radius, index, onIndex, onD
     enabled: Platform.OS !== 'web',
     onActivate: () => onDoubleTap(),
   });
-  const gestures = useSimultaneousGestures(doubleTap, pinch);
+  // one tap waits until it can't be the first of two
+  const singleTap = useTapGesture({
+    numberOfTaps: 1,
+    runOnJS: true,
+    enabled: Platform.OS !== 'web' && !!onTap,
+    onActivate: () => onTap?.(),
+  });
+  const taps = useExclusiveGestures(doubleTap, singleTap);
+  const gestures = useSimultaneousGestures(taps, pinch);
 
-  // the web has no gesture handler here: two clicks within 350 ms like the post, as in the prototype
+  // the web has no gesture handler here, so as in the prototype's carTap: two clicks within 350 ms like
+  // the post, and one click opens viewing mode once a second click can no longer come
   const lastTap = useRef(0);
+  const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  useEffect(() => () => {
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+  }, []);
   const webTap = () => {
     const now = Date.now();
+    if (tapTimer.current) clearTimeout(tapTimer.current);
+    tapTimer.current = null;
     if (now - lastTap.current < 350) {
       lastTap.current = 0;
       onDoubleTap();
-    } else lastTap.current = now;
+      return;
+    }
+    lastTap.current = now;
+    if (onTap) tapTimer.current = setTimeout(() => onTap(), 320);
   };
 
   const first = post.photos[0];

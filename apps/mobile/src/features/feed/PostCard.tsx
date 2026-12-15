@@ -1,21 +1,23 @@
 /**
  * A post in the feed (the prototype's article.post): header, photos, dots, actions, then
- * "Liked by", the caption, comments, the time and, on your own posts, how many saved it.
+ * "Liked by", the caption, comments, the time and camera on one line and, on your own posts, how many
+ * saved it. One tap on a photo opens viewing mode; two taps like.
  */
-import { agoLong, frameAspect, plural } from '@lightstack/core';
+import { agoLong, cameraParts, frameAspect, plural } from '@lightstack/core';
 import * as Haptics from 'expo-haptics';
 import { memo, useEffect, useRef, useState } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withTiming } from 'react-native-reanimated';
 
 import { usePostActions } from '@/api/actions';
-import { usePost, useSaveCount, type FeedPost } from '@/api/posts';
+import { usePost, useSaveCount, type CameraJson, type FeedPost } from '@/api/posts';
 import { Avatar } from '@/components/Avatar';
 import { Icon, Seal } from '@/components/icons';
 import { IconButton, Press, T } from '@/components/ui';
 import { openProfile, searchTag } from '@/lib/nav';
 import { useSession } from '@/lib/session';
 import { useLayout, useTheme } from '@/theme/theme';
+import { size } from '@/theme/tokens';
 
 import { postSeal } from '../post/CameraCard';
 import { useSheets } from '../sheets/context';
@@ -79,8 +81,8 @@ export function HeaderLine({ post }: { post: FeedPost }) {
   );
 }
 
-/** Avatar, name with the seal, and the header line, opening the profile. */
-export function PostWho({ post, onPress }: { post: FeedPost; onPress: () => void }) {
+/** Avatar, name with the seal, and the header line, opening the profile. `why` is Everyone's "Because you chose". */
+export function PostWho({ post, onPress, why }: { post: FeedPost; onPress: () => void; why?: string }) {
   const seal = postSeal(post);
   const label = [post.author.name || 'Member', seal === 'raw' ? 'Verified with RAW' : seal === 'cr' ? 'Content Credentials' : '']
     .filter(Boolean)
@@ -96,6 +98,11 @@ export function PostWho({ post, onPress }: { post: FeedPost; onPress: () => void
           {seal ? <Seal size={15} /> : null}
         </View>
         <HeaderLine post={post} />
+        {why ? (
+          <T size={12} tone="ink2" lh={16} numberOfLines={1} style={{ marginTop: 1 }}>
+            {why}
+          </T>
+        ) : null}
       </View>
     </Press>
   );
@@ -120,7 +127,7 @@ function HeartButton({ liked, count, onPress }: { liked: boolean; count: number;
       pressedStyle={{ opacity: 0.7 }}
     >
       <Animated.View style={style}>
-        <Icon name={liked ? 'heartFill' : 'heart'} size={26} color={liked ? c.heart : c.ink} />
+        <Icon name={liked ? 'heartFill' : 'heart'} size={size.actionIcon} color={liked ? c.heart : c.ink} />
       </Animated.View>
       {count ? (
         <T size={14} weight="600" accessibilityElementsHidden importantForAccessibility="no">
@@ -131,9 +138,17 @@ function HeartButton({ liked, count, onPress }: { liked: boolean; count: number;
   );
 }
 
-type Props = { id: string; liker?: Liker | null; col: number };
+type Props = {
+  id: string;
+  liker?: Liker | null;
+  col: number;
+  /** the member's genres, on Everyone only */
+  genres?: string[];
+  /** one tap on a photo: viewing mode at that photo */
+  onView?: (id: string, photo: number) => void;
+};
 
-export const PostCard = memo(function PostCard({ id, liker, col }: Props) {
+export const PostCard = memo(function PostCard({ id, liker, col, genres, onView }: Props) {
   const { c } = useTheme();
   const { width: W, height: H, medium } = useLayout();
   const { uid, profile } = useSession();
@@ -164,16 +179,18 @@ export const PostCard = memo(function PostCard({ id, liker, col }: Props) {
     if (!p.liked) act.like(p.id, true);
   };
 
+  const why = genres?.length && p.genre && genres.includes(p.genre) ? 'Because you chose ' + p.genre : undefined;
+  const cam = cameraParts((p.photos[0]?.camera ?? {}) as CameraJson).cam;
   return (
     <View
       style={[
-        { marginBottom: medium ? 22 : 14 },
+        { marginBottom: medium ? 22 : 26 },
         medium && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: c.sep, paddingBottom: 14 },
       ]}
     >
       <View style={{ width: pw, alignSelf: 'center' }}>
         <View style={styles.head}>
-          <PostWho post={p} onPress={toProfile} />
+          <PostWho post={p} onPress={toProfile} why={why} />
           <IconButton
             icon="more"
             label="More options"
@@ -189,6 +206,7 @@ export const PostCard = memo(function PostCard({ id, liker, col }: Props) {
           index={index}
           onIndex={setIndex}
           onDoubleTap={like2}
+          onTap={onView ? () => onView(p.id, index) : undefined}
           burst={burst}
         />
         <Dots n={n} index={index} />
@@ -200,7 +218,7 @@ export const PostCard = memo(function PostCard({ id, liker, col }: Props) {
             style={styles.ic}
             pressedStyle={{ opacity: 0.7 }}
           >
-            <Icon name="comment" size={26} />
+            <Icon name="comment" size={size.actionIcon} />
             {p.comment_count ? (
               <T size={14} weight="600" accessibilityElementsHidden importantForAccessibility="no">
                 {String(p.comment_count)}
@@ -215,7 +233,7 @@ export const PostCard = memo(function PostCard({ id, liker, col }: Props) {
             style={styles.ic}
             pressedStyle={{ opacity: 0.7 }}
           >
-            <Icon name={p.saved ? 'saveFill' : 'save'} size={26} />
+            <Icon name={p.saved ? 'saveFill' : 'save'} size={size.actionIcon} />
           </Press>
         </View>
         <View style={styles.txt}>
@@ -276,8 +294,8 @@ export const PostCard = memo(function PostCard({ id, liker, col }: Props) {
               </T>
             </Press>
           ) : null}
-          <T size={12} tone="ink2" style={{ marginTop: 5 }}>
-            {agoLong(Date.parse(p.created_at))}
+          <T size={12} tone="ink2" style={{ marginTop: 3 }}>
+            {agoLong(Date.parse(p.created_at)) + (cam ? ' · ' + cam : '')}
           </T>
           {mine && k ? (
             <T size={12} tone="ink2" style={{ marginTop: 4 }}>

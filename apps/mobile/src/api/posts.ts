@@ -2,7 +2,7 @@
  * Posts: the feed pages, one post, and the actions on a post.
  * Each post is cached once under postKey(id); lists hold ids, so a like or a save shows everywhere at once.
  */
-import type { Json, Photo, Post, Profile } from '@lightstack/db';
+import type { FeedTab, Json, Photo, Post, Profile } from '@lightstack/db';
 import { useInfiniteQuery, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 
 import { supabase } from '@/lib/supabase';
@@ -97,33 +97,23 @@ export function usePost(id: string | undefined, uid: string, opts?: { cached?: b
   });
 }
 
-export type FeedMode = 'all' | 'following' | 'picks';
+export type FeedMode = FeedTab;
 type FeedPage = { ids: string[]; cursor: string | null };
 
-/** The feed in pages of 20, newest first, keyset paged by time (Picks by when they were picked). */
-export function useFeed(mode: FeedMode, uid: string, following: string[] | undefined) {
+/**
+ * A feed tab in pages of 20, newest first, keyset paged by time.
+ * Following and Friends: the given authors plus your own posts. Everyone: every live post, only the
+ * chosen genres when there are any.
+ */
+export function useFeed(mode: FeedMode, uid: string, authors: string[] | undefined, genres: string[]) {
   const qc = useQueryClient();
+  const byAuthor = mode !== 'everyone';
   return useInfiniteQuery({
-    queryKey: ['feed', mode, uid, mode === 'following' ? (following ?? []).join(',') : ''],
-    enabled: mode !== 'following' || following !== undefined,
+    queryKey: ['feed', mode, uid, byAuthor ? (authors ?? []).join(',') : genres.join(',')],
+    enabled: !byAuthor || authors !== undefined,
     initialPageParam: null as string | null,
     getNextPageParam: (last: FeedPage) => last.cursor,
     queryFn: async ({ pageParam }): Promise<FeedPage> => {
-      if (mode === 'picks') {
-        let query = supabase
-          .from('picks')
-          .select(`picked_at, post:posts!inner(${POST_SELECT})`)
-          .eq('post.status', 'live')
-          .eq('post.liked.user_id', uid)
-          .order('picked_at', { ascending: false })
-          .limit(PAGE);
-        if (pageParam) query = query.lt('picked_at', pageParam);
-        const { data, error } = await query;
-        if (error) throw error;
-        const rows = (data ?? []) as unknown as { picked_at: string; post: RawPost }[];
-        const posts = rows.map(r => toFeedPost(r.post));
-        return { ids: seed(qc, posts), cursor: rows.length === PAGE ? rows[rows.length - 1]!.picked_at : null };
-      }
       let query = supabase
         .from('posts')
         .select(POST_SELECT)
@@ -131,12 +121,35 @@ export function useFeed(mode: FeedMode, uid: string, following: string[] | undef
         .eq('liked.user_id', uid)
         .order('created_at', { ascending: false })
         .limit(PAGE);
-      if (mode === 'following') query = query.in('author_id', [...(following ?? []), uid]);
+      if (byAuthor) query = query.in('author_id', [...(authors ?? []), uid]);
+      else if (genres.length) query = query.in('genre', genres);
       if (pageParam) query = query.lt('created_at', pageParam);
       const { data, error } = await query;
       if (error) throw error;
       const posts = ((data ?? []) as unknown as RawPost[]).map(toFeedPost);
       return { ids: seed(qc, posts), cursor: posts.length === PAGE ? posts[posts.length - 1]!.created_at : null };
+    },
+  });
+}
+
+/** The Picks tray at the top of Everyone: the latest Picks, newest first. */
+export function usePicksTray(uid: string, enabled: boolean) {
+  const qc = useQueryClient();
+  return useQuery({
+    queryKey: ['feed', 'picks', uid],
+    enabled: enabled && !!uid,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('picks')
+        .select(`picked_at, post:posts!inner(${POST_SELECT})`)
+        .eq('post.status', 'live')
+        .eq('post.liked.user_id', uid)
+        .order('picked_at', { ascending: false })
+        .limit(12);
+      if (error) throw error;
+      const rows = (data ?? []) as unknown as { picked_at: string; post: RawPost }[];
+      return seed(qc, rows.map(r => toFeedPost(r.post)));
     },
   });
 }

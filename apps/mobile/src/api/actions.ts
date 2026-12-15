@@ -131,7 +131,7 @@ export function usePostActions() {
           if (r.error && r.error.code !== '23505') throw r.error;
         });
         if (!opts?.quiet) toast(was ? 'Unfollowed ' + (person.name || 'this photographer') : 'Following ' + (person.name || 'this photographer'));
-        void qc.invalidateQueries({ queryKey: ['feed', 'following'] });
+        for (const m of ['following', 'friends']) void qc.invalidateQueries({ queryKey: ['feed', m] });
       } catch (e) {
         toast(errorMessage(e));
         void qc.invalidateQueries({ queryKey: key });

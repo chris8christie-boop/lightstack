@@ -24,6 +24,29 @@ export function useFollowing(uid: string | null) {
   });
 }
 
+export const followersKey = (uid: string | null) => ['followers', uid] as const;
+
+/** The ids of everyone who follows the viewer. With useFollowing it gives Friends: follows both ways. */
+export function useFollowers(uid: string | null) {
+  return useQuery({
+    queryKey: followersKey(uid),
+    enabled: !!uid,
+    staleTime: 60_000,
+    queryFn: async () => {
+      const { data, error } = await supabase.from('follows').select('follower_id').eq('followee_id', uid!).limit(5000);
+      if (error) throw error;
+      return (data ?? []).map(r => r.follower_id);
+    },
+  });
+}
+
+/** Friends: people you follow who follow you back. There is no list to manage. */
+export function friendsOf(following: string[] | undefined, followers: string[] | undefined): string[] | undefined {
+  if (!following || !followers) return undefined;
+  const back = new Set(followers);
+  return following.filter(id => back.has(id));
+}
+
 export const profileKey = (handle: string) => ['profile', handle] as const;
 
 export function useProfile(handle: string | undefined) {

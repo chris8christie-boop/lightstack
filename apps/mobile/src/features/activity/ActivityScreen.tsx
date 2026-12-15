@@ -155,7 +155,10 @@ function Row({ item: x, posts }: { item: ActivityItem; posts: string[] }) {
             </Defs>
             <Rect width={44} height={44} fill="url(#lgav)" />
           </Svg>
-          <Logo size={30} color="#FFFFFF" />
+          {/* a View, so on the web the mark paints above the positioned gradient */}
+          <View>
+            <Logo size={30} color="#FFFFFF" />
+          </View>
         </View>
       ) : x.actors.length > 1 ? (
         <Press label={name(who!)} onPress={() => openProfile(who!.handle, profile.handle)} style={styles.aav}>

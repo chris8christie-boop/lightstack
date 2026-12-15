@@ -1,5 +1,5 @@
 /**
- * Settings (SPEC section 5.13), the phase 1 part: Keep your account, Handle, the public profile page,
+ * Settings (SPEC section 5.13), the phase 1 part: Keep your account, Handle, Your feed (the genres Everyone shows), the public profile page,
  * Appearance and Sign out. Notifications and Blocked accounts arrive with push and blocking (phase 2);
  * Download my data and Delete account with their server functions (phase 2); the guidelines, terms and
  * privacy pages with the legal work (phase 3).
@@ -10,6 +10,7 @@ import { useState, type ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useFeedPrefs, useSetFeedPrefs } from '@/api/feedPrefs';
 import { saveProfile } from '@/api/profile';
 import { useFeedback } from '@/components/feedback';
 import { Icon } from '@/components/icons';
@@ -18,6 +19,8 @@ import { errorMessage } from '@/lib/errors';
 import { goBack } from '@/lib/nav';
 import { meKey, useMe } from '@/lib/session';
 import { useLayout, useTheme, type AppearancePref } from '@/theme/theme';
+
+import { SeeField } from '../feed/GenreChips';
 
 import { KEEP_LEDE } from '../join/KeepAccountSheet';
 import { useSheets } from '../sheets/context';
@@ -37,6 +40,8 @@ export function SettingsScreen() {
   const { uid, profile, email, signOut } = useMe();
   const sheets = useSheets();
   const [publicPage, setPublicPage] = useState(profile.public_page);
+  const prefs = useFeedPrefs(uid);
+  const setPrefs = useSetFeedPrefs(uid);
 
   const togglePublic = async (on: boolean) => {
     setPublicPage(on);
@@ -83,6 +88,10 @@ export function SettingsScreen() {
             done={!!email}
           />
           <Row icon="person" label="Handle" detail={'@' + profile.handle} onPress={() => sheets.open({ kind: 'profile' })} />
+        </Group>
+
+        <Group title="Your feed">
+          <SeeField value={prefs.data?.genres ?? []} onChange={g => setPrefs({ genres: g }).catch(e => toast(errorMessage(e)))} />
         </Group>
 
         <Group title="Profile">
