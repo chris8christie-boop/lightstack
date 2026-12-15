@@ -1,0 +1,58 @@
+# Beta helpers for staging, run by hand from the Actions tab:
+# * New invite link: makes an invite code (30 uses unless changed) and prints it
+# * Make founder: gives a member the founder role (with no handle, the only member)
+# Uses the SUPABASE_DB_URL secret in the "staging" environment.
+name: Beta tools
+
+on:
+  workflow_dispatch:
+    inputs:
+      task:
+        description: What to do
+        type: choice
+        options:
+          - New invite link
+          - Make founder
+        default: New invite link
+      handle:
+        description: The member's handle, for Make founder (leave empty when there is only one member)
+        type: string
+        default: ''
+      uses:
+        description: How many people can join with the invite
+        type: string
+        default: '30'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: staging
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    name: Beta tools on staging
+    runs-on: ubuntu-latest
+    environment: staging
+    timeout-minutes: 10
+    env:
+      DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+      TASK: ${{ inputs.task }}
+      HANDLE: ${{ inputs.handle }}
+      USES: ${{ inputs.uses }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Run
+        run: |
+          if [ "$TASK" = "Make founder" ]; then
+            node supabase/remote/beta.mjs founder "$HANDLE"
+          else
+            node supabase/remote/beta.mjs invite "$USES"
+          fi

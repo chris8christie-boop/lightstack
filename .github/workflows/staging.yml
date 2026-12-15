@@ -1,5 +1,6 @@
 # Applies the migrations to the staging project, runs the access rule tests there, deploys
-# the Edge Functions and sets the auth settings. Run it by hand from the Actions tab.
+# the Edge Functions, sets the auth settings and checks that joining works end to end.
+# Run it by hand from the Actions tab.
 #
 # Needs three secrets in the "staging" environment:
 # * SUPABASE_DB_URL: the Session pooler connection string from the project's Connect
@@ -69,6 +70,17 @@ jobs:
         env:
           AUTH_SITE_URL: ${{ vars.STAGING_SITE_URL }}
           AUTH_REDIRECT_URLS: ${{ vars.STAGING_REDIRECT_URLS }}
+      - name: Age check stand in
+        # SPEC 14, phase 1: the age step is stubbed on staging until the real provider (phase 3).
+        # Inviting Australian photographers through it waits on a legal sign off (STATUS.md, Needs Chris).
+        run: pnpm exec supabase secrets set AGE_CHECK_STUB=staging --remote="$SUPABASE_PROJECT_REF" --yes
+      - name: Settings for the web app build
+        # public values only: the project URL and publishable key
+        run: node supabase/remote/app-env.mjs
+      - name: Joining works end to end
+        run: node supabase/remote/smoke.mjs
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
       - name: Screening
         if: inputs.screening == 'on' || inputs.screening == 'off'
         run: node supabase/remote/screening.mjs "$SCREENING"
