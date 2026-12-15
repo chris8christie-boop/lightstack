@@ -6,6 +6,8 @@ node_modules/
 .env
 .env.*
 !.env.example
+# public values only (the staging project's URL and publishable key), for the web build on Vercel
+!apps/mobile/.env.production
 *.pem
 *.p8
 *.p12
